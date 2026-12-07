@@ -1,13 +1,15 @@
 import { useRef, useState, type TouchEvent } from 'react';
+import { CoverWash } from '../components/CoverWash';
 import { LyricStack } from '../components/LyricStack';
-import { activeLyricIndex, coverUrl, formatClock } from '../format';
+import { SeekBar, Transport } from '../components/Transport';
+import { VinylRecord } from '../components/VinylRecord';
+import { activeLyricIndex, coverUrl } from '../format';
 import { usePlayer } from '../player';
 
-/** 手机全屏播放：下滑关闭，左右滑切歌，点封面在封面和三行歌词之间切换。 */
+/** 手机全屏：上滑看歌词，下滑或点唱片回到黑胶。 */
 export function NowPlaying() {
   const player = usePlayer();
   const [lyricsOn, setLyricsOn] = useState(false);
-  const [dragY, setDragY] = useState(0);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
   const item = player.item;
@@ -16,20 +18,13 @@ export function NowPlaying() {
   const active = activeLyricIndex(player.lyrics, player.currentTime);
 
   if (!item) return null;
+  const cover = coverUrl(item.source, item.sourceTrackId);
 
   function onTouchStart(event: TouchEvent) {
     const target = event.target as HTMLElement;
-    if (target.closest('input, [data-lyric-handle]')) return;
+    if (target.closest('input, .lyric-toolbar, .lyric-scroll, .transport, .seek-label, .chevron')) return;
     const touch = event.changedTouches[0];
     start.current = { x: touch.clientX, y: touch.clientY };
-  }
-
-  function onTouchMove(event: TouchEvent) {
-    if (!start.current) return;
-    const touch = event.changedTouches[0];
-    const dy = touch.clientY - start.current.y;
-    const dx = touch.clientX - start.current.x;
-    if (dy > 0 && dy > Math.abs(dx)) setDragY(dy);
   }
 
   function onTouchEnd(event: TouchEvent) {
@@ -38,16 +33,15 @@ export function NowPlaying() {
     const dx = touch.clientX - start.current.x;
     const dy = touch.clientY - start.current.y;
     start.current = null;
-    setDragY(0);
-    const target = event.target as HTMLElement;
-    const onControl = Boolean(target.closest('button, a'));
-    if (Math.abs(dx) < 18 && Math.abs(dy) < 18) {
-      if (!onControl) setLyricsOn((value) => !value);
+    if (Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+    swiped.current = true;
+    if (dy < -72 && Math.abs(dy) > Math.abs(dx) && !lyricsOn) {
+      setLyricsOn(true);
       return;
     }
-    swiped.current = true;
-    if (dy > 72 && dy > Math.abs(dx)) {
-      player.setExpanded(false);
+    if (dy > 72 && Math.abs(dy) > Math.abs(dx)) {
+      if (lyricsOn) setLyricsOn(false);
+      else player.setExpanded(false);
       return;
     }
     if (dx <= -72 && Math.abs(dx) > Math.abs(dy)) player.next();
@@ -56,72 +50,69 @@ export function NowPlaying() {
 
   return (
     <section
-      className="m-now"
-      style={{ transform: dragY ? `translateY(${Math.min(dragY, 180)}px)` : undefined }}
+      className={lyricsOn ? 'm-now lyrics-mode' : 'm-now'}
       aria-label="正在播放"
       onTouchStart={onTouchStart}
-      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
     >
-      <div className="m-now-top">
-        <button type="button" className="m-text-btn" onClick={() => player.setExpanded(false)}>
-          下滑关闭
-        </button>
-        <p>来自{item.sourceName}</p>
-      </div>
-      <button
-        type="button"
-        className={lyricsOn ? 'm-cover small' : 'm-cover'}
-        onClick={() => {
-          if (swiped.current) {
-            swiped.current = false;
-            return;
-          }
-          setLyricsOn((value) => !value);
-        }}
-      >
-        <img src={coverUrl(item.source, item.sourceTrackId)} alt="" />
+      <CoverWash src={cover} />
+      <button type="button" className="chevron" aria-label="关闭" onClick={() => player.setExpanded(false)}>
+        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+          <path d="M6 9.5 12 15l6-5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
       </button>
-      <div className="m-now-meta">
-        <h2>{item.title}</h2>
-        <p>
-          {item.artist}
-          {item.album ? ` · ${item.album}` : ''}
-        </p>
-      </div>
       {lyricsOn ? (
-        <div className="m-lyrics" aria-live="polite">
-          {player.lyricWarning && <p className="m-empty">{player.lyricWarning}</p>}
-          {!player.lyricWarning && player.lyrics.length === 0 && <p className="m-empty">这首歌还没有歌词。</p>}
-          <LyricStack lines={player.lyrics} active={active} variant="mobile" onSeek={player.seek} />
+        <div className="lyric-head">
+          <VinylRecord src={cover} playing={playing} size="mini" onClick={() => setLyricsOn(false)} />
+          <div className="now-meta">
+            <h2>{item.title}</h2>
+            <p>
+              {item.artist}
+              {item.album ? ` · ${item.album}` : ''}
+            </p>
+          </div>
         </div>
       ) : (
-        <p className="m-hint">轻点封面看原文、音译和翻译。左右滑切歌。</p>
+        <div className="vinyl-slot">
+          <VinylRecord
+            src={cover}
+            playing={playing}
+            size="lg"
+            onClick={() => {
+              if (swiped.current) {
+                swiped.current = false;
+                return;
+              }
+              setLyricsOn(true);
+            }}
+          />
+          <div className="now-meta">
+            <h2>{item.title}</h2>
+            <p>
+              {item.artist}
+              {item.album ? ` · ${item.album}` : ''}
+            </p>
+          </div>
+        </div>
       )}
-      {player.error && <p className="m-error">{player.error}</p>}
-      <label className="m-seek">
-        <span>{formatClock(player.currentTime)}</span>
-        <input
-          type="range"
-          min={0}
-          max={duration || 0}
-          step={0.1}
-          value={Math.min(player.currentTime, duration || 0)}
-          aria-label="播放进度"
-          onChange={(event) => player.seek(Number(event.target.value))}
+      {lyricsOn && (
+        <div className="m-lyrics">
+          {player.lyricWarning && <p className="empty">{player.lyricWarning}</p>}
+          <LyricStack lines={player.lyrics} active={active} onSeek={player.seek} />
+        </div>
+      )}
+      {player.error && <p className="player-error">{player.error}</p>}
+      <div className="m-now-foot">
+        <SeekBar current={player.currentTime} duration={duration} onSeek={player.seek} />
+        <Transport
+          playing={playing}
+          loading={player.status === 'loading'}
+          disablePrev={player.index <= 0}
+          disableNext={player.index >= player.queueLength - 1}
+          onPrev={player.prev}
+          onToggle={player.toggle}
+          onNext={player.next}
         />
-        <span>{formatClock(duration)}</span>
-      </label>
-      <div className="m-transport">
-        <button type="button" onClick={player.prev} disabled={player.index <= 0}>
-          上一首
-        </button>
-        <button type="button" className="m-play" onClick={player.toggle} disabled={player.status === 'loading'}>
-          {player.status === 'loading' ? '准备' : playing ? '暂停' : '播放'}
-        </button>
-        <button type="button" onClick={player.next} disabled={player.index >= player.queueLength - 1}>
-          下一首
-        </button>
       </div>
     </section>
   );

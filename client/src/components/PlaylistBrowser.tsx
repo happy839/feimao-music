@@ -139,7 +139,7 @@ export function PlaylistBrowser({
               {active.tracks.length === 0 && <p className="empty">这个歌单还是空的。去搜索里点「加入歌单」。</p>}
               <div className="track-list">
                 {active.tracks.map((track, index) => (
-                  <article className="track" key={track.id}>
+                  <article className="track" key={track.id} onClick={() => onPlay(active.tracks, index)}>
                     <img src={coverUrl(track.source, track.sourceTrackId)} alt="" width={56} height={56} />
                     <div className="track-text">
                       <h3>{track.title}</h3>
@@ -153,11 +153,16 @@ export function PlaylistBrowser({
                       </div>
                     </div>
                     <div className="track-actions">
-                      <button type="button" className="primary-button" onClick={() => onPlay(active.tracks, index)}>
-                        播放
-                      </button>
-                      <button type="button" className="ghost-button" onClick={() => void onRemoveTrack(active.id, track.id)}>
-                        移除
+                      <button
+                        type="button"
+                        className="add-dot"
+                        aria-label="移出歌单"
+                        onClick={(event) => {
+                          event.stopPropagation();
+                          void onRemoveTrack(active.id, track.id);
+                        }}
+                      >
+                        –
                       </button>
                     </div>
                   </article>

@@ -137,13 +137,24 @@
   min-width: 0;
   padding: 0;
 }
-.m-mini img { width: 52px; height: 52px; border-radius: 14px; }
+.m-mini img { width: 44px; height: 44px; border-radius: 50%; }
+.m-mini-play {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: #f0c27a;
+  color: #2a160c;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 14px rgba(240, 194, 122, 0.25);
+}
 .m-mini i {
   position: absolute;
   left: 0;
   bottom: 0;
   height: 3px;
-  background: var(--accent);
+  background: #f0c27a;
 }
 .m-tabs {
   display: grid;
@@ -167,12 +178,47 @@
   z-index: 35;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: calc(12px + env(safe-area-inset-top)) 20px calc(16px + env(safe-area-inset-bottom));
-  background: #0c0a09;
+  gap: 8px;
+  padding: calc(8px + env(safe-area-inset-top)) 22px calc(36px + env(safe-area-inset-bottom));
+  background: #14100e;
+  color: #fff;
+  overflow: hidden;
   touch-action: pan-y;
 }
-.m-now-top { display: flex; justify-content: space-between; align-items: center; color: var(--muted); }
+.chevron {
+  position: relative;
+  z-index: 2;
+  align-self: center;
+  width: 44px;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  padding: 0;
+}
+.vinyl-slot {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 48%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 0;
+}
+.lyric-head {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 12px;
+  align-items: center;
+  text-align: left;
+}
+.lyric-head .now-meta { text-align: left; }
+.m-now-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; margin-top: auto; }
+.m-now .cover-wash { z-index: 0; }
 .m-cover {
   align-self: center;
   width: min(78vw, 320px);
@@ -189,27 +235,15 @@
 .m-now-meta h2 { font-size: 1.45rem; }
 .m-now-meta p { color: var(--muted); }
 .m-lyrics {
+  position: relative;
+  z-index: 1;
   flex: 1;
   min-height: 0;
-  overflow: auto;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  text-align: center;
 }
-.m-line {
-  border: 0;
-  background: transparent;
-  color: #8d8278;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 8px 0;
-  text-align: left;
-}
-.m-line.on { color: #fff; }
-.m-line.on .lyric-value-original { font-size: 1.05rem; }
-.m-lyrics .lyric-order-hint { text-align: left; }
+.m-lyrics { text-align: left; }
+.m-now-meta h2 { font-size: 1.45rem; font-weight: 650; }
 .m-error { color: #ffd0c2; text-align: center; }
 .m-seek {
   display: grid;

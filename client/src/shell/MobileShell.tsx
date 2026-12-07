@@ -45,8 +45,16 @@ export function MobileShell() {
               <small>{player.item.artist}</small>
             </span>
           </button>
-          <button type="button" className="m-mini-btn" onClick={player.toggle}>
-            {player.status === 'playing' ? '暂停' : '播放'}
+          <button type="button" className="m-mini-play" aria-label={player.status === 'playing' ? '暂停' : '播放'} onClick={player.toggle}>
+            {player.status === 'playing' ? (
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="currentColor" d="M6 4h4.2v16H6V4zm7.8 0H18v16h-4.2V4z" />
+              </svg>
+            ) : (
+              <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <path fill="currentColor" d="M8 5.2v13.6l11-6.8L8 5.2z" />
+              </svg>
+            )}
           </button>
           <i style={{ width: `${progress(player.currentTime, player.duration || player.item.durationMs / 1000)}%` }} />
         </div>

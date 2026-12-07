@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { moveLyricRole, parseLyricOrder } from '../../shared/lyric-order';
+import { moveLyricRole, parseLyricOrder, parseLyricVisibility, reorderVisibleLyric } from '../../shared/lyric-order';
 
 describe('歌词三行顺序', () => {
   it('默认是原文、音译、翻译，坏数据退回默认', () => {
@@ -18,5 +18,12 @@ describe('歌词三行顺序', () => {
     assert.deepEqual(moveLyricRole(start, 'translation', 0), ['translation', 'original', 'romanization']);
     assert.deepEqual(moveLyricRole(start, 'romanization', 0), ['romanization', 'original', 'translation']);
     assert.deepEqual(moveLyricRole(start, 'original', 0), start);
+  });
+
+  it('藏起一行后再拖，只改看得到的行', () => {
+    const shown = parseLyricVisibility('{"original":false,"romanization":true,"translation":true}');
+    assert.equal(shown.original, false);
+    const start = parseLyricOrder(null);
+    assert.deepEqual(reorderVisibleLyric(start, shown, 'translation', 0), ['original', 'translation', 'romanization']);
   });
 });

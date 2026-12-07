@@ -1,7 +1,9 @@
-import { useEffect, useRef } from 'react';
-import { activeLyricIndex, coverUrl, formatClock } from '../format';
+import { activeLyricIndex, coverUrl } from '../format';
 import { usePlayer, type QueueItem } from '../player';
+import { CoverWash } from './CoverWash';
 import { LyricStack } from './LyricStack';
+import { SeekBar, Transport } from './Transport';
+import { VinylRecord } from './VinylRecord';
 
 interface Props {
   layout: 'side' | 'overlay';
@@ -10,23 +12,12 @@ interface Props {
 
 export function PlayerPanel({ layout, onAdd }: Props) {
   const player = usePlayer();
-  const active = activeLyricIndex(player.lyrics, player.currentTime);
-  const lineRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const duration = player.duration || (player.item ? player.item.durationMs / 1000 : 0);
   const playing = player.status === 'playing';
-
-  useEffect(() => {
-    if (active < 0) return;
-    lineRefs.current[active]?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-  }, [active]);
+  const duration = player.duration || (player.item ? player.item.durationMs / 1000 : 0);
+  const active = activeLyricIndex(player.lyrics, player.currentTime);
 
   return (
     <aside className={layout === 'overlay' ? 'player-panel open' : 'player-panel'} aria-label="正在播放">
-      {layout === 'overlay' && (
-        <button type="button" className="ghost-button close-player" onClick={() => player.setExpanded(false)}>
-          收起
-        </button>
-      )}
       {!player.item && (
         <div className="welcome">
           <img src="/icons/icon.svg" alt="" width={72} height={72} />
@@ -36,80 +27,61 @@ export function PlayerPanel({ layout, onAdd }: Props) {
       )}
       {player.item && (
         <>
-          <div className={playing ? 'vinyl spinning' : 'vinyl'} aria-hidden="true">
-            <img src={coverUrl(player.item.source, player.item.sourceTrackId)} alt="" />
+          <CoverWash src={coverUrl(player.item.source, player.item.sourceTrackId)} />
+          <div className="player-split">
+            <div className="player-disc">
+              <VinylRecord src={coverUrl(player.item.source, player.item.sourceTrackId)} playing={playing} size="md" />
+              <div className="now-title-row">
+                <div className="now-meta">
+                  <h2>{player.item.title}</h2>
+                  <p>
+                    {player.item.artist}
+                    {player.item.album ? ` · ${player.item.album}` : ''}
+                  </p>
+                </div>
+                {onAdd && (
+                  <button type="button" className="add-dot" aria-label="加入歌单" onClick={() => player.item && onAdd(player.item)}>
+                    +
+                  </button>
+                )}
+              </div>
+              {player.error && <p className="player-error">{player.error}</p>}
+              <SeekBar current={player.currentTime} duration={duration} onSeek={player.seek} />
+              <Transport
+                playing={playing}
+                loading={player.status === 'loading'}
+                disablePrev={player.index <= 0}
+                disableNext={player.index >= player.queueLength - 1}
+                onPrev={player.prev}
+                onToggle={player.toggle}
+                onNext={player.next}
+              />
+              <label className="volume-slim">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                  <path fill="currentColor" d="M4 9h3.2L12 5.2v13.6L7.2 15H4V9z" />
+                  <path d="M14.2 10.2a3.2 3.2 0 0 1 0 3.6" stroke="currentColor" strokeWidth="1.6" fill="none" />
+                </svg>
+                <input
+                  className="seek volume-range"
+                  type="range"
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  value={player.volume}
+                  aria-label="音量"
+                  style={{ ['--p' as string]: `${player.volume * 100}%` }}
+                  onChange={(event) => player.setVolume(Number(event.target.value))}
+                />
+              </label>
+            </div>
+            <div className="player-lyrics">
+              {player.lyricWarning && <p className="empty">{player.lyricWarning}</p>}
+              {!player.lyricWarning && player.lyrics.length === 0 && player.status !== 'loading' && (
+                <p className="empty">暂无歌词。演示曲自带歌词；在线音源要等接口返回。</p>
+              )}
+              <LyricStack lines={player.lyrics} active={active} onSeek={player.seek} />
+            </div>
           </div>
-          <div className="now-meta">
-            <h2>{player.item.title}</h2>
-            <p>
-              {player.item.artist}
-              {player.item.album ? ` · ${player.item.album}` : ''}
-            </p>
-            <p className="source-line">来自{player.item.sourceName}</p>
-          </div>
-          {player.error && <p className="player-error">{player.error}</p>}
-          <div className="controls">
-            <button type="button" className="ghost-button" onClick={player.prev} disabled={player.index <= 0}>
-              上一首
-            </button>
-            <button type="button" className="primary-button play-main" onClick={player.toggle} disabled={player.status === 'loading'}>
-              {player.status === 'loading' ? '准备' : playing ? '暂停' : '播放'}
-            </button>
-            <button
-              type="button"
-              className="ghost-button"
-              onClick={player.next}
-              disabled={player.index >= player.queueLength - 1}
-            >
-              下一首
-            </button>
-          </div>
-          <label className="seek-label">
-            <span className="time">{formatClock(player.currentTime)}</span>
-            <input
-              type="range"
-              min={0}
-              max={duration || 0}
-              step={0.1}
-              value={Math.min(player.currentTime, duration || 0)}
-              aria-label="播放进度"
-              onChange={(event) => player.seek(Number(event.target.value))}
-            />
-            <span className="time">{formatClock(duration)}</span>
-          </label>
-          <div className="lyrics" aria-live="polite">
-            {player.lyricWarning && <p className="empty">{player.lyricWarning}</p>}
-            {!player.lyricWarning && player.lyrics.length === 0 && player.status !== 'loading' && (
-              <p className="empty">暂无歌词。演示曲自带歌词；在线音源要等接口返回。</p>
-            )}
-            <LyricStack
-              lines={player.lyrics}
-              active={active}
-              variant="desktop"
-              onSeek={player.seek}
-              registerLine={(index, node) => {
-                lineRefs.current[index] = node;
-              }}
-            />
-          </div>
-          <p className="lyric-hint">点一行歌词，就会跳到那一句。拖把手不会跳转。</p>
-          <label className="volume">
-            音量
-            <input
-              type="range"
-              min={0}
-              max={1}
-              step={0.01}
-              value={player.volume}
-              aria-label="音量"
-              onChange={(event) => player.setVolume(Number(event.target.value))}
-            />
-          </label>
-          {onAdd && (
-            <button type="button" className="ghost-button" onClick={() => player.item && onAdd(player.item)}>
-              加入歌单
-            </button>
-          )}
         </>
       )}
     </aside>

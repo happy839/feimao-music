@@ -5,15 +5,17 @@ import { NeteaseLogin } from '../components/NeteaseLogin';
 import { PlayerPanel } from '../components/PlayerPanel';
 import { PlaylistBrowser } from '../components/PlaylistBrowser';
 import { SearchView } from '../components/SearchView';
+import { usePlayer } from '../player';
 import { StatusBanners, useLibrary } from './library';
 
 /** 桌面：左侧歌单、中间内容、右侧播放。不随宽度再缩成手机页。 */
 export function DesktopShell() {
   const library = useLibrary();
+  const player = usePlayer();
   const [center, setCenter] = useState<'search' | 'playlist'>('search');
 
   return (
-    <div className="app">
+    <div className={player.item ? 'app has-track' : 'app'}>
       <header className="topbar">
         <div className="brand">
           <img src="/icons/icon.svg" alt="" width={40} height={40} />

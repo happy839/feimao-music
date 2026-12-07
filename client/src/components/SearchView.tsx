@@ -92,7 +92,7 @@ export function SearchView({ onPlay, onAdd }: Props) {
           const variant = preferredVariant(track);
           const blocked = !variant;
           return (
-            <article className="track" key={track.key}>
+            <article className="track" key={track.key} onClick={() => !blocked && onPlay(track, tracks)}>
               <img
                 src={coverUrl(track.coverSource, track.coverTrackId)}
                 alt=""
@@ -120,11 +120,17 @@ export function SearchView({ onPlay, onAdd }: Props) {
                 </div>
               </div>
               <div className="track-actions">
-                <button type="button" className="primary-button" disabled={blocked} onClick={() => onPlay(track, tracks)}>
-                  播放
-                </button>
-                <button type="button" className="ghost-button" disabled={blocked} onClick={() => onAdd(track)}>
-                  加入歌单
+                <button
+                  type="button"
+                  className="add-dot"
+                  disabled={blocked}
+                  aria-label="加入歌单"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onAdd(track);
+                  }}
+                >
+                  +
                 </button>
               </div>
             </article>
