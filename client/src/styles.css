@@ -206,12 +206,41 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
   padding: 6px 8px;
   border-radius: 10px;
 }
-.lyric { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-.lyric.active { color: var(--gold); font-size: 1.08rem; background: rgba(240, 194, 122, 0.08); }
-.lyric-roma, .lyric-tr { font-size: 0.78rem; line-height: 1.35; }
-.lyric-roma { color: var(--gold); }
-.lyric-tr { color: var(--muted); }
-.lyric-toggles { display: flex; justify-content: center; gap: 8px; }
+.lyric { display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
+.lyric.active { color: var(--gold); background: rgba(240, 194, 122, 0.08); }
+.lyric-order-hint { color: var(--muted); font-size: 0.78rem; text-align: center; margin: 0; }
+.lyric-part {
+  display: grid;
+  grid-template-columns: 28px 2.6rem minmax(0, 1fr);
+  gap: 4px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+}
+.lyric-handle {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  color: var(--gold);
+  font-weight: 700;
+  letter-spacing: -0.12em;
+  padding: 4px 0;
+  line-height: 1;
+}
+.lyric-handle:active { cursor: grabbing; }
+.lyric-label {
+  font-size: 0.68rem;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-align: center;
+  padding: 1px 0;
+}
+.lyric-value { min-width: 0; }
+.lyric-value-romanization { color: var(--gold); }
+.lyric-value-translation { color: #d7c4b0; }
+.lyric-part.missing .lyric-value { color: var(--muted); font-size: 0.78rem; }
+.lyric.active .lyric-value-original { font-size: 1.02rem; }
 .chip.on { border-color: var(--gold); color: var(--gold); }
 .player-error { color: #ffd0c2; text-align: center; }
 .audio-sink { position: absolute; width: 0; height: 0; opacity: 0; }

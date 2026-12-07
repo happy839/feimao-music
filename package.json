@@ -1,7 +1,7 @@
 {
   "name": "feimao",
   "private": true,
-  "version": "0.3.0",
+  "version": "0.3.1",
   "main": "electron/main.cjs",
   "description": "飞猫音乐：个人使用的多音源音乐播放器",
   "engines": {

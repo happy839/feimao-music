@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { activeLyricIndex, coverUrl, formatClock } from '../format';
 import { usePlayer, type QueueItem } from '../player';
+import { LyricStack } from './LyricStack';
 
 interface Props {
   layout: 'side' | 'overlay';
@@ -10,12 +11,9 @@ interface Props {
 export function PlayerPanel({ layout, onAdd }: Props) {
   const player = usePlayer();
   const active = activeLyricIndex(player.lyrics, player.currentTime);
-  const lineRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const lineRefs = useRef<Array<HTMLDivElement | null>>([]);
   const duration = player.duration || (player.item ? player.item.durationMs / 1000 : 0);
   const playing = player.status === 'playing';
-  const [showOriginal, setShowOriginal] = useState(true);
-  const [showRomanization, setShowRomanization] = useState(true);
-  const [showTranslation, setShowTranslation] = useState(true);
 
   useEffect(() => {
     if (active < 0) return;
@@ -79,33 +77,22 @@ export function PlayerPanel({ layout, onAdd }: Props) {
             />
             <span className="time">{formatClock(duration)}</span>
           </label>
-          <div className="lyric-toggles" aria-label="歌词显示">
-            <button type="button" className={showOriginal ? 'chip on' : 'chip'} onClick={() => setShowOriginal((value) => !value)}>原文</button>
-            <button type="button" className={showRomanization ? 'chip on' : 'chip'} onClick={() => setShowRomanization((value) => !value)}>音译</button>
-            <button type="button" className={showTranslation ? 'chip on' : 'chip'} onClick={() => setShowTranslation((value) => !value)}>翻译</button>
-          </div>
           <div className="lyrics" aria-live="polite">
             {player.lyricWarning && <p className="empty">{player.lyricWarning}</p>}
             {!player.lyricWarning && player.lyrics.length === 0 && player.status !== 'loading' && (
               <p className="empty">暂无歌词。演示曲自带歌词；在线音源要等接口返回。</p>
             )}
-            {player.lyrics.map((line, index) => (
-              <button
-                key={`${line.time}-${index}`}
-                type="button"
-                ref={(node) => {
-                  lineRefs.current[index] = node;
-                }}
-                className={index === active ? 'lyric active' : 'lyric'}
-                onClick={() => player.seek(line.time)}
-              >
-                {showOriginal && <span className="lyric-text">{line.text}</span>}
-                {showRomanization && line.romanization && <span className="lyric-roma">{line.romanization}</span>}
-                {showTranslation && line.translation && <span className="lyric-tr">{line.translation}</span>}
-              </button>
-            ))}
+            <LyricStack
+              lines={player.lyrics}
+              active={active}
+              variant="desktop"
+              onSeek={player.seek}
+              registerLine={(index, node) => {
+                lineRefs.current[index] = node;
+              }}
+            />
           </div>
-          <p className="lyric-hint">点一行歌词，就会跳到那一句。</p>
+          <p className="lyric-hint">点一行歌词，就会跳到那一句。拖把手不会跳转。</p>
           <label className="volume">
             音量
             <input

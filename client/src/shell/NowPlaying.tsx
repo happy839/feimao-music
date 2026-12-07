@@ -1,4 +1,5 @@
 import { useRef, useState, type TouchEvent } from 'react';
+import { LyricStack } from '../components/LyricStack';
 import { activeLyricIndex, coverUrl, formatClock } from '../format';
 import { usePlayer } from '../player';
 
@@ -18,7 +19,7 @@ export function NowPlaying() {
 
   function onTouchStart(event: TouchEvent) {
     const target = event.target as HTMLElement;
-    if (target.closest('input')) return;
+    if (target.closest('input, [data-lyric-handle]')) return;
     const touch = event.changedTouches[0];
     start.current = { x: touch.clientX, y: touch.clientY };
   }
@@ -92,18 +93,7 @@ export function NowPlaying() {
         <div className="m-lyrics" aria-live="polite">
           {player.lyricWarning && <p className="m-empty">{player.lyricWarning}</p>}
           {!player.lyricWarning && player.lyrics.length === 0 && <p className="m-empty">这首歌还没有歌词。</p>}
-          {player.lyrics.map((line, index) => (
-            <button
-              key={`${line.time}-${index}`}
-              type="button"
-              className={index === active ? 'm-line on' : 'm-line'}
-              onClick={() => player.seek(line.time)}
-            >
-              <span>{line.text}</span>
-              {line.romanization && <span className="m-roma">{line.romanization}</span>}
-              {line.translation && <span className="m-tr">{line.translation}</span>}
-            </button>
-          ))}
+          <LyricStack lines={player.lyrics} active={active} variant="mobile" onSeek={player.seek} />
         </div>
       ) : (
         <p className="m-hint">轻点封面看原文、音译和翻译。左右滑切歌。</p>
