@@ -13,6 +13,7 @@ interface Props {
   onRemoveTrack: (playlistId: string, itemId: string) => Promise<void>;
   onPlay: (tracks: PlaylistTrack[], index: number) => void;
   onBack?: () => void;
+  backLabel?: string;
 }
 
 export function PlaylistBrowser({
@@ -26,6 +27,7 @@ export function PlaylistBrowser({
   onRemoveTrack,
   onPlay,
   onBack,
+  backLabel = '返回搜索',
 }: Props) {
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
@@ -84,7 +86,7 @@ export function PlaylistBrowser({
         <div className="playlist-detail">
           {onBack && (
             <button type="button" className="ghost-button" onClick={onBack}>
-              返回搜索
+              {backLabel}
             </button>
           )}
           {!active && <p className="empty">选一个歌单，查看里面的歌。</p>}

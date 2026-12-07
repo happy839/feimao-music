@@ -12,6 +12,7 @@ playwright-report/
 test-results/
 coverage/
 release/
+.dict-backup/
 dist-server/
 *.exe
 *.apk

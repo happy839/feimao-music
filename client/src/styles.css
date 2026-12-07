@@ -72,6 +72,10 @@ h1, h2, h3, p { margin: 0; }
   grid-template-columns: minmax(0, 1fr);
   min-height: 0;
 }
+.app .workspace { grid-template-columns: 280px minmax(0, 1fr) 360px; }
+.app .sidebar { display: flex; border-right: 1px solid var(--line); }
+.app .player-panel { display: flex; border-left: 1px solid var(--line); }
+.app .lyrics { max-height: none; flex: 1; }
 .sidebar, main, .player-panel { min-height: 0; overflow: auto; }
 .sidebar, main { padding: 8px 18px 24px; }
 .sidebar { display: none; flex-direction: column; }
