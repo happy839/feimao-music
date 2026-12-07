@@ -36,7 +36,7 @@ export function LyricStack({ lines, active, onSeek }: Props) {
       const vinyl = port.closest('.player-split')?.querySelector('.vinyl-stage');
       const vinylBox = vinyl?.getBoundingClientRect();
       const targetMid = vinylBox
-        ? vinylBox.top + vinylBox.height / 2 + 8
+        ? vinylBox.top + vinylBox.height / 2 + 14
         : port.getBoundingClientRect().top + port.getBoundingClientRect().height / 2;
       const delta = nodeBox.top + nodeBox.height / 2 - targetMid;
       if (Math.abs(delta) < 2) return;

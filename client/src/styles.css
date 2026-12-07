@@ -369,15 +369,21 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 .player-disc .volume-slim { margin-top: 14px; }
 .player-disc .add-dot { width: 18px; height: 18px; margin-top: 1px; font-size: 14px; }
 .player-lyrics {
-  align-self: start;
+  align-self: stretch;
   width: 100%;
   padding-top: 52px;
   overflow: hidden;
+  min-height: 0;
 }
-.player-lyrics .lyric-toolbar { justify-content: flex-start; margin: 0 0 16px 4px; }
-.player-lyrics .lyric-sheet { min-height: 0; }
-.player-lyrics .lyric-scroll { height: 176px; flex: none; scroll-snap-type: y proximity; }
-.player-lyrics .verse { scroll-snap-align: center; }
+.player-lyrics .lyric-toolbar { justify-content: flex-start; margin: 0 0 16px 4px; flex: none; }
+.player-lyrics .lyric-sheet { flex: 1; min-height: 0; }
+.player-lyrics .lyric-scroll {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 78%, transparent 100%);
+}
 .now-title-row { display: flex; align-items: center; gap: 8px; }
 .add-dot {
   width: 32px;
