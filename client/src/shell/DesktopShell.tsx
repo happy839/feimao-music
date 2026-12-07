@@ -69,7 +69,6 @@ export function DesktopShell() {
               onRemoveTrack={async () => undefined}
               onPlay={library.playPlaylist}
             />
-            <p className="footer-note">个人学习与自用。不绕过会员和版权限制。平台没有返回可播放地址时，歌曲会显示为不可播。</p>
           </aside>
           <main>
             <div hidden={center !== 'search'}>
