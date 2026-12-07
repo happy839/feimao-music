@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { PlaylistDetail, PlaylistSummary, PlaylistTrack } from '../../../shared/types';
 import { coverUrl, formatDuration } from '../format';
+import { usePlayer } from '../player';
 
 interface Props {
   playlists: PlaylistSummary[];
@@ -29,6 +30,7 @@ export function PlaylistBrowser({
   onBack,
   backLabel = '返回搜索',
 }: Props) {
+  const player = usePlayer();
   const [name, setName] = useState('');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
@@ -139,7 +141,15 @@ export function PlaylistBrowser({
               {active.tracks.length === 0 && <p className="empty">这个歌单还是空的。去搜索里点「加入歌单」。</p>}
               <div className="track-list">
                 {active.tracks.map((track, index) => (
-                  <article className="track" key={track.id} onClick={() => onPlay(active.tracks, index)}>
+                  <article
+                    className={
+                      player.item && player.item.source === track.source && player.item.sourceTrackId === track.sourceTrackId
+                        ? 'track is-playing'
+                        : 'track'
+                    }
+                    key={track.id}
+                    onClick={() => onPlay(active.tracks, index)}
+                  >
                     <img src={coverUrl(track.source, track.sourceTrackId)} alt="" width={56} height={56} />
                     <div className="track-text">
                       <h3>{track.title}</h3>

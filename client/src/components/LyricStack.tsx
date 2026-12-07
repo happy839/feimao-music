@@ -33,8 +33,12 @@ export function LyricStack({ lines, active, onSeek }: Props) {
       const port = scroller.current;
       if (!node || !port || active < 0) return;
       const nodeBox = node.getBoundingClientRect();
-      const portBox = port.getBoundingClientRect();
-      const delta = nodeBox.top + nodeBox.height / 2 - (portBox.top + portBox.height / 2);
+      const vinyl = port.closest('.player-split')?.querySelector('.vinyl-stage');
+      const vinylBox = vinyl?.getBoundingClientRect();
+      const targetMid = vinylBox
+        ? vinylBox.top + vinylBox.height / 2 + 8
+        : port.getBoundingClientRect().top + port.getBoundingClientRect().height / 2;
+      const delta = nodeBox.top + nodeBox.height / 2 - targetMid;
       if (Math.abs(delta) < 2) return;
       port.scrollTop += delta;
     };
@@ -93,7 +97,7 @@ export function LyricStack({ lines, active, onSeek }: Props) {
             {LYRIC_ROLE_LABEL[role]}
           </button>
         ))}
-        <button type="button" className={sorting ? 'lyric-chip on' : 'lyric-chip sort'} onClick={() => setSorting((value) => !value)}>
+        <button type="button" className={sorting ? 'lyric-chip sort active' : 'lyric-chip sort'} onClick={() => setSorting((value) => !value)}>
           排序
         </button>
       </div>

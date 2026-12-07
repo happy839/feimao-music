@@ -193,8 +193,10 @@
   height: 28px;
   border: 0;
   background: transparent;
-  color: rgba(255, 255, 255, 0.82);
+  color: rgba(255, 255, 255, 0.55);
   padding: 0;
+  min-width: 44px;
+  min-height: 44px;
 }
 .vinyl-slot {
   position: relative;
@@ -204,20 +206,25 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 28px;
   min-height: 0;
 }
+.vinyl-slot .now-meta h2 { font-size: 21px; font-weight: 560; }
+.vinyl-slot .now-meta p { margin-top: 7px; font-size: 13.5px; color: rgba(255, 255, 255, 0.58); }
 .lyric-head {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: 72px minmax(0, 1fr);
-  gap: 12px;
+  gap: 14px;
   align-items: center;
   text-align: left;
+  padding-left: 18px;
 }
+.lyric-head .now-meta h2 { font-size: 16.5px; font-weight: 500; }
 .lyric-head .now-meta { text-align: left; }
-.m-now-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; margin-top: auto; }
+.m-now-foot { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; margin-top: auto; margin-bottom: 12px; }
+.m-lyrics { margin-top: 14px; }
 .m-now .cover-wash { z-index: 0; }
 .m-cover {
   align-self: center;

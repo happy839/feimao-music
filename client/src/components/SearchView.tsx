@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { AggregatedTrack } from '../../../shared/types';
 import { searchTracks } from '../api';
 import { coverUrl, formatDuration, preferredVariant } from '../format';
+import { usePlayer } from '../player';
 
 const CHIPS = ['晚风', '飞猫', '月亮', '港口'];
 
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function SearchView({ onPlay, onAdd }: Props) {
+  const player = usePlayer();
   const [query, setQuery] = useState('');
   const [tracks, setTracks] = useState<AggregatedTrack[]>([]);
   const [errors, setErrors] = useState<{ source: string; name: string; message: string }[]>([]);
@@ -91,8 +93,11 @@ export function SearchView({ onPlay, onAdd }: Props) {
         {tracks.map((track) => {
           const variant = preferredVariant(track);
           const blocked = !variant;
+          const current = Boolean(
+            variant && player.item && player.item.source === variant.source && player.item.sourceTrackId === variant.sourceTrackId,
+          );
           return (
-            <article className="track" key={track.key} onClick={() => !blocked && onPlay(track, tracks)}>
+            <article className={current ? 'track is-playing' : 'track'} key={track.key} onClick={() => !blocked && onPlay(track, tracks)}>
               <img
                 src={coverUrl(track.coverSource, track.coverTrackId)}
                 alt=""
