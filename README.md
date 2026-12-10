@@ -1,5 +1,16 @@
 # 飞猫音乐
 
+## 下载（v0.5.7）
+
+| 系统 | 文件 | 说明 |
+| --- | --- | --- |
+| Windows | [feimao-music-windows-0.5.7.zip](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-windows-0.5.7.zip) | 压缩包，解压后双击 exe 就能用，不用安装 |
+| Windows | [feimao-music-setup-0.5.7.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-setup-0.5.7.exe) | 安装版 |
+| Windows | [feimao-music-portable-0.5.7.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-portable-0.5.7.exe) | 免安装版，单个 exe |
+| Android | [feimao-music-0.5.7.apk](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-0.5.7.apk) | 手机安装包 |
+
+全部版本：[Releases](https://github.com/happy839/feimao-music/releases)。国内下载慢或下不动时，在链接前加 `https://ghfast.top/` 再打开。
+
 飞猫音乐是一个给自己用的多音源播放器。可以在一个页面里搜索、播放，并把歌放进自己的歌单。它不代替网易云音乐、QQ 音乐、酷狗、酷我或咪咕，那些 App 该怎么用还怎么用。
 
 第一期已经能做这些事：
