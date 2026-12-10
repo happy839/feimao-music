@@ -6,7 +6,8 @@ import os from 'node:os';
 import path from 'node:path';
 
 export async function startEmbeddedNetease(port = 41233): Promise<string | null> {
-  const require = createRequire(path.join(process.cwd(), 'package.json'));
+  const appRoot = process.env.FEIMAO_APP_ROOT || process.cwd();
+  const require = createRequire(path.join(appRoot, 'package.json'));
   let serveNcmApi: (options: { port: number; host: string; checkVersion: boolean }) => Promise<unknown>;
   try {
     serveNcmApi = require('NeteaseCloudMusicApi/server.js').serveNcmApi;

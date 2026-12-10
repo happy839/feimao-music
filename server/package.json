@@ -1,7 +1,7 @@
 {
   "name": "feimao-server",
   "private": true,
-  "version": "0.5.7",
+  "version": "0.5.8",
   "type": "module",
   "scripts": {
     "dev": "node --disable-warning=ExperimentalWarning --watch --import tsx src/index.ts",

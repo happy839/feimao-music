@@ -292,7 +292,7 @@ function MinePage({
         <li><button type="button" onClick={() => onMine('custom')}><i className="m-ico brown" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>音源<em>{sourceCount}</em></button></li>
       </ul>
       <CoverSetting />
-      <p className="m-legal">v0.5.7 · 个人学习与自用。不绕过会员和版权限制。</p>
+      <p className="m-legal">v0.5.8 · 个人学习与自用。不绕过会员和版权限制。</p>
     </div>
   );
 }

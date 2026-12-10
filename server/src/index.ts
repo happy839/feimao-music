@@ -58,5 +58,8 @@ async function main(): Promise<void> {
 main().catch((error: unknown) => {
   console.error('飞猫音乐启动失败');
   console.error(error instanceof Error ? error.message : error);
+  if (process.env.FEIMAO_DESKTOP === '1') {
+    throw error instanceof Error ? error : new Error(String(error));
+  }
   process.exit(1);
 });

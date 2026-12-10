@@ -4,14 +4,14 @@
 
 ![纯享模式](docs/screenshots/v0.5.7/pure-desktop.png)
 
-## 下载（v0.5.7）
+## 下载（v0.5.8）
 
 | 系统 | 文件 | 说明 |
 | --- | --- | --- |
-| Windows | [feimao-music-windows-0.5.7.zip](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-windows-0.5.7.zip) | 解压后双击里面的 exe，不用安装 |
-| Windows | [feimao-music-setup-0.5.7.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-setup-0.5.7.exe) | 安装版 |
-| Windows | [feimao-music-portable-0.5.7.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-portable-0.5.7.exe) | 免安装版，单个 exe |
-| Android | [feimao-music-0.5.7.apk](https://github.com/happy839/feimao-music/releases/download/v0.5.7/feimao-music-0.5.7.apk) | 手机安装包 |
+| Windows | [feimao-music-windows-0.5.8.zip](https://github.com/happy839/feimao-music/releases/download/v0.5.8/feimao-music-windows-0.5.8.zip) | 解压后双击里面的 exe，不用安装 |
+| Windows | [feimao-music-setup-0.5.8.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.8/feimao-music-setup-0.5.8.exe) | 安装版 |
+| Windows | [feimao-music-portable-0.5.8.exe](https://github.com/happy839/feimao-music/releases/download/v0.5.8/feimao-music-portable-0.5.8.exe) | 免安装版，单个 exe |
+| Android | [feimao-music-0.5.8.apk](https://github.com/happy839/feimao-music/releases/download/v0.5.8/feimao-music-0.5.8.apk) | 手机安装包 |
 
 历史版本在 [Releases](https://github.com/happy839/feimao-music/releases)。国内下载很慢或下不动时，把 VPN 切到全局模式，或者在链接前面加 `https://ghfast.top/`。
 

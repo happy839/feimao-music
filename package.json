@@ -1,7 +1,7 @@
 {
   "name": "feimao",
   "private": true,
-  "version": "0.5.7",
+  "version": "0.5.8",
   "main": "electron/main.cjs",
   "description": "飞猫音乐：自己添加音源的播放平台",
   "engines": {
@@ -18,26 +18,32 @@
     "test": "npm run test -w feimao-server",
     "typecheck": "npm run typecheck -w feimao-server && npm run typecheck -w feimao-client",
     "bundle:server": "esbuild server/src/index.ts --bundle --platform=node --format=cjs --target=node22 --outfile=dist-server/index.cjs --external:NeteaseCloudMusicApi --external:kuroshiro --external:kuroshiro-analyzer-kuromoji",
-    "pack:win": "npm run build && npm run bundle:server && electron-builder --win nsis portable"
+    "pack:win": "npm run build && npm run bundle:server && electron-builder --win nsis portable",
+    "smoke:electron": "node scripts/smoke-electron.mjs"
   },
   "dependencies": {
-    "NeteaseCloudMusicApi": "^4.32.0",
     "kuroshiro": "^1.2.0",
-    "kuroshiro-analyzer-kuromoji": "^1.1.0"
+    "kuroshiro-analyzer-kuromoji": "^1.1.0",
+    "NeteaseCloudMusicApi": "^4.32.0"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "electron": "^33.4.11",
+    "electron": "35.7.5",
     "electron-builder": "^25.1.8",
     "esbuild": "^0.25.5"
   },
   "build": {
     "appId": "com.feimao.music",
     "productName": "飞猫音乐",
-    "directories": { "output": "release" },
+    "directories": {
+      "output": "release"
+    },
     "compression": "maximum",
     "asar": true,
-    "electronLanguages": ["en-US", "zh-CN"],
+    "electronLanguages": [
+      "en-US",
+      "zh-CN"
+    ],
     "beforePack": "electron/before-pack.cjs",
     "afterPack": "electron/after-pack.cjs",
     "files": [
@@ -73,7 +79,10 @@
       "!**/*.{iml,o,hprof,orig,pyc,pyo,rbc,swp,csproj,sln,xproj}"
     ],
     "extraResources": [
-      { "from": "client/dist", "to": "client-dist" }
+      {
+        "from": "client/dist",
+        "to": "client-dist"
+      }
     ],
     "asarUnpack": [
       "node_modules/NeteaseCloudMusicApi/**/*",
@@ -83,7 +92,10 @@
     "win": {
       "icon": "assets/icon/icon.ico",
       "signAndEditExecutable": false,
-      "target": ["nsis", "portable"]
+      "target": [
+        "nsis",
+        "portable"
+      ]
     },
     "nsis": {
       "oneClick": false,
