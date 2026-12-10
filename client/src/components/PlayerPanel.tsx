@@ -22,7 +22,7 @@ export function PlayerPanel({ layout, onAdd }: Props) {
         <div className="welcome">
           <img src="/icons/icon.svg" alt="" width={72} height={72} />
           <h2>飞猫音乐</h2>
-          <p>搜索一首歌，或从歌单里点播放。演示音源不用配置，可以试「晚风」或「飞猫」。</p>
+          <p>先添加自己的音源，或播放本地音乐和歌单里的歌。</p>
         </div>
       )}
       {player.item && (
@@ -77,7 +77,7 @@ export function PlayerPanel({ layout, onAdd }: Props) {
             <div className="player-lyrics">
               {player.lyricWarning && <p className="empty">{player.lyricWarning}</p>}
               {!player.lyricWarning && player.lyrics.length === 0 && player.status !== 'loading' && (
-                <p className="empty">暂无歌词。演示曲自带歌词；在线音源要等接口返回。</p>
+                <p className="empty">暂无歌词。音源返回了歌词才会显示在这里。</p>
               )}
               <LyricStack lines={player.lyrics} active={active} onSeek={player.seek} />
             </div>

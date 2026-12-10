@@ -25,7 +25,7 @@ export interface PendingAdd {
   sourceTrackId: string;
 }
 
-export type PanelName = 'none' | 'custom' | 'netease' | 'local';
+export type PanelName = 'none' | 'custom' | 'local';
 
 interface LibraryValue {
   online: boolean;
@@ -299,7 +299,7 @@ export function StatusBanners() {
       )}
       {!online && (
         <div className="banner">
-          当前没有网络。搜索和在线音源需要联网；已经打开的歌单会留在页面上，不会变成空白。演示曲需要本机服务仍在运行。
+          当前没有网络。在线音源需要联网；已经打开的歌单和本地歌曲会留在页面上。
         </div>
       )}
     </>

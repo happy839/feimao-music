@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { AggregatedTrack } from '../../../shared/types';
 import { searchTracks } from '../api';
 import { CustomSources } from '../components/CustomSources';
 import { LocalMusic } from '../components/LocalMusic';
-import { NeteaseLogin } from '../components/NeteaseLogin';
 import { PlaylistBrowser } from '../components/PlaylistBrowser';
 import { coverUrl, formatDuration, preferredVariant } from '../format';
 import { usePlayer } from '../player';
@@ -12,7 +11,7 @@ import { NowPlaying } from './NowPlaying';
 import '../mobile.css';
 
 type Tab = 'discover' | 'search' | 'mine';
-type Mine = 'menu' | 'playlists' | 'local' | 'netease' | 'custom';
+type Mine = 'menu' | 'playlists' | 'local' | 'custom';
 
 export function MobileShell() {
   const library = useLibrary();
@@ -82,19 +81,6 @@ function progress(current: number, duration: number): number {
 
 function Discover({ onOpenPlaylist }: { onOpenPlaylist: () => void }) {
   const library = useLibrary();
-  const [picks, setPicks] = useState<AggregatedTrack[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    searchTracks('晚风')
-      .then((result) => {
-        if (!cancelled) setPicks(result.tracks.slice(0, 8));
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, []);
 
   return (
     <div className="m-page">
@@ -127,8 +113,8 @@ function Discover({ onOpenPlaylist }: { onOpenPlaylist: () => void }) {
         </div>
       </section>
       <section>
-        <h2>试听「晚风」</h2>
-        <TrackStack tracks={picks} />
+        <h2>在线音源</h2>
+        <p className="m-empty">还没有内置曲库。到「我的」里添加自己的音源，或导入本地音乐。</p>
       </section>
     </div>
   );
@@ -139,7 +125,7 @@ function MobileSearch() {
   const [query, setQuery] = useState('');
   const [tracks, setTracks] = useState<AggregatedTrack[]>([]);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('搜歌名或歌手。演示曲可以试「晚风」。');
+  const [message, setMessage] = useState('先添加音源，或播放本地音乐和歌单。');
   const seq = useRef(0);
 
   async function run(text: string) {
@@ -177,13 +163,6 @@ function MobileSearch() {
           {loading ? '…' : '搜索'}
         </button>
       </form>
-      <div className="m-chips">
-        {['晚风', '飞猫', '月亮'].map((chip) => (
-          <button key={chip} type="button" onClick={() => void run(chip)}>
-            {chip}
-          </button>
-        ))}
-      </div>
       {message && <p className="m-empty">{message}</p>}
       <TrackStack tracks={tracks} />
     </div>
@@ -231,7 +210,6 @@ function MinePage({
   const library = useLibrary();
 
   if (mine === 'local') return <div className="m-page m-sub"><LocalMusic onClose={() => onMine('menu')} /></div>;
-  if (mine === 'netease') return <div className="m-page m-sub"><NeteaseLogin onClose={() => onMine('menu')} /></div>;
   if (mine === 'custom') {
     return (
       <div className="m-page m-sub">
@@ -287,7 +265,6 @@ function MinePage({
       <ul className="m-menu">
         <li><button type="button" onClick={() => onMine('playlists')}>歌单<span>{library.playlists.length}</span></button></li>
         <li><button type="button" onClick={() => onMine('local')}>本地音乐</button></li>
-        <li><button type="button" onClick={() => onMine('netease')}>网易云登录</button></li>
         <li><button type="button" onClick={() => onMine('custom')}>自定义音源</button></li>
         <li><button type="button" onClick={() => library.setSourcesOpen(true)}>音源开关</button></li>
       </ul>

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { CustomSources } from '../components/CustomSources';
 import { LocalMusic } from '../components/LocalMusic';
-import { NeteaseLogin } from '../components/NeteaseLogin';
 import { PlayerPanel } from '../components/PlayerPanel';
 import { PlaylistBrowser } from '../components/PlaylistBrowser';
 import { SearchView } from '../components/SearchView';
@@ -21,16 +20,13 @@ export function DesktopShell() {
           <img src="/icons/icon.svg" alt="" width={40} height={40} />
           <div>
             <h1>飞猫音乐</h1>
-            <p>多个音源，收在这一页</p>
+            <p>音源自己加的播放器</p>
           </div>
         </div>
         <div className="header-actions">
           <span className={library.online && library.serverOk ? 'net-pill ok' : 'net-pill'}>
             {library.serverOk === false ? '服务未连接' : library.online ? '在线' : '离线'}
           </span>
-          <button type="button" className="ghost-button" onClick={() => library.setPanel(library.panel === 'netease' ? 'none' : 'netease')}>
-            网易云登录
-          </button>
           <button type="button" className="ghost-button" onClick={() => library.setPanel(library.panel === 'local' ? 'none' : 'local')}>
             本地音乐
           </button>
@@ -46,7 +42,6 @@ export function DesktopShell() {
       {library.panel !== 'none' ? (
         <div className="custom-wrap">
           {library.panel === 'custom' && <CustomSources onChanged={() => void library.reloadSources().catch(() => undefined)} />}
-          {library.panel === 'netease' && <NeteaseLogin onClose={() => library.setPanel('none')} />}
           {library.panel === 'local' && <LocalMusic onClose={() => library.setPanel('none')} />}
         </div>
       ) : (

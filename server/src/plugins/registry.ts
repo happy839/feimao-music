@@ -4,9 +4,6 @@ import type { DatabaseSync } from 'node:sqlite';
 import type { SourceMeta } from '../../../shared/types';
 import type { AppConfig } from '../config';
 import { HttpError } from '../errors';
-import { createDemoPlugin } from './demo';
-import { createKuwoPlugin, kuwoOptionsFromConfig } from './kuwo';
-import { createNeteasePlugin } from './netease';
 import type { CustomSourceStore } from '../custom/store';
 import type { SourcePlugin } from './types';
 
@@ -18,12 +15,9 @@ export interface Registry {
   setEnabled(id: string, enabled: boolean): SourceMeta;
 }
 
-export function createDefaultPlugins(config: AppConfig): SourcePlugin[] {
-  return [
-    createDemoPlugin({ defaultEnabled: config.demoDefaultEnabled }),
-    createNeteasePlugin({ baseUrl: config.neteaseApiBase }),
-    createKuwoPlugin(kuwoOptionsFromConfig(config)),
-  ];
+/** 0.5.0 起默认不带在线曲库。网上的歌只来自用户自己添加的音源。 */
+export function createDefaultPlugins(_config?: AppConfig): SourcePlugin[] {
+  return [];
 }
 
 export function createRegistry(db: DatabaseSync, plugins: SourcePlugin[], custom?: CustomSourceStore): Registry {

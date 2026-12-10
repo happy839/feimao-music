@@ -5,8 +5,6 @@ import path from 'node:path';
 import { buildApp } from './app';
 import { loadConfig } from './config';
 import { loadEnvFile } from './env';
-import { startEmbeddedNetease } from './netease/host';
-import { setNeteaseApiBase } from './netease/qr';
 import { createDefaultPlugins } from './plugins/registry';
 import { enableJapaneseKanjiCached } from './romanize-ja';
 
@@ -15,11 +13,6 @@ loadEnvFile();
 async function main(): Promise<void> {
   enableJapaneseKanjiCached();
   const config = loadConfig();
-  if (!config.neteaseApiBase && process.env.FEIMAO_DESKTOP === '1') {
-    const embedded = await startEmbeddedNetease();
-    if (embedded) config.neteaseApiBase = embedded;
-  }
-  setNeteaseApiBase(config.neteaseApiBase ?? '');
   for (const warning of config.warnings) console.warn(`提示：${warning}`);
   const plugins = createDefaultPlugins(config);
   const dist = process.env.FEIMAO_CLIENT_DIST

@@ -1,9 +1,9 @@
 {
   "name": "feimao",
   "private": true,
-  "version": "0.4.3",
+  "version": "0.5.0",
   "main": "electron/main.cjs",
-  "description": "飞猫音乐：个人使用的多音源音乐播放器",
+  "description": "飞猫音乐：自己添加音源的播放平台",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -58,7 +58,7 @@
       "!node_modules/**/*.ts",
       "!node_modules/**/CHANGELOG*",
       "!node_modules/**/LICENSE*",
-      "!node_modules/NeteaseCloudMusicApi/public/**",
+      "!node_modules/NeteaseCloudMusicApi/**",
       "!node_modules/zlibjs/**",
       "!node_modules/kuromoji/build/**",
       "!node_modules/kuromoji/demo/**",

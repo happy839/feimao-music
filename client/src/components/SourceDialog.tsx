@@ -24,15 +24,13 @@ export function SourceDialog({ open, sources, onClose, onToggle }: Props) {
             关闭
           </button>
         </div>
-        <p className="empty">音源是外挂的。某个接口坏了，可以先关掉，搜索仍会使用其他音源。</p>
+        <p className="empty">在线音源需要自己添加。这里列出已添加的音源和本地音乐，坏了可以先关掉。</p>
         <ul className="source-list">
           {sources.map((source) => (
             <li key={source.id}>
               <div>
                 <strong>{source.name}</strong>
-                <span className={source.stability === 'demo' ? 'badge demo' : 'badge'}>
-                  {source.stability === 'demo' ? '演示' : '非官方 · 不稳定'}
-                </span>
+                <span className="badge">{source.id === 'local' ? '本地' : '自定义'}</span>
                 {!source.configured && <span className="badge bad">未配置</span>}
                 <p>{source.stabilityNote}</p>
               </div>

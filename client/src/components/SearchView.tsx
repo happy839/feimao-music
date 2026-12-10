@@ -4,7 +4,6 @@ import { searchTracks } from '../api';
 import { coverUrl, formatDuration, preferredVariant } from '../format';
 import { usePlayer } from '../player';
 
-const CHIPS = ['晚风', '飞猫', '月亮', '港口'];
 
 interface Props {
   onPlay: (track: AggregatedTrack, list: AggregatedTrack[]) => void;
@@ -17,7 +16,7 @@ export function SearchView({ onPlay, onAdd }: Props) {
   const [tracks, setTracks] = useState<AggregatedTrack[]>([]);
   const [errors, setErrors] = useState<{ source: string; name: string; message: string }[]>([]);
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('输入歌名、歌手，或点下面的词。演示曲不需要外网接口。');
+  const [message, setMessage] = useState('先在「自定义音源」里添加音源，或播放本地音乐和歌单。');
   const [searched, setSearched] = useState(false);
   const seq = useRef(0);
 
@@ -67,13 +66,6 @@ export function SearchView({ onPlay, onAdd }: Props) {
           {loading ? '搜索中' : '搜索'}
         </button>
       </form>
-      <div className="chips">
-        {CHIPS.map((chip) => (
-          <button key={chip} type="button" className="chip" onClick={() => void run(chip)}>
-            {chip}
-          </button>
-        ))}
-      </div>
       {errors.length > 0 && (
         <ul className="source-errors">
           {errors.map((error) => (

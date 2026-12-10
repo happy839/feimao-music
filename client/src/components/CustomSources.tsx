@@ -55,7 +55,7 @@ export function CustomSources({ onChanged }: { onChanged: () => void }) {
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<CustomTestResult | null>(null);
-  const [message, setMessage] = useState('先点「载入演示示例」，再点「测试连接」。能看到歌曲，就说明这种接法是通的。');
+  const [message, setMessage] = useState('先添加你自己的音源。填好地址和字段后，点「测试连接」。');
 
   async function reload() {
     const body = await listCustomSources();

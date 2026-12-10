@@ -5,8 +5,6 @@ import path from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { demoHttpExample, neteaseTemplate } from './custom/examples';
 import { listLocalTracks, localCoverBytes, scanLocalFolder } from './local/library';
-import { loginState, pollQrLogin, startQrLogin } from './netease/qr';
-import { clearNeteaseCookie } from './netease/session';
 import { registerOpenDemo } from './custom/open-demo';
 import { testCustomSource } from './custom/plugin';
 import { normalizeCustomSource, type CustomSourceStore } from './custom/store';
@@ -174,18 +172,6 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
     return scanLocalFolder(folder.trim());
   });
   app.get('/api/local/tracks', async () => ({ tracks: listLocalTracks() }));
-
-  app.post('/api/netease/qr/start', async () => startQrLogin());
-  app.get('/api/netease/qr/status', async (request) => {
-    const key = queryValue(request.query, 'key');
-    if (!key) throw new HttpError(400, '缺少二维码编号');
-    return pollQrLogin(key);
-  });
-  app.get('/api/netease/session', async () => loginState());
-  app.post('/api/netease/logout', async () => {
-    clearNeteaseCookie();
-    return { loggedIn: false };
-  });
 
   app.get('/api/cover', async (request, reply) => {
     const source = requireSourceId(queryValue(request.query, 'source'));
