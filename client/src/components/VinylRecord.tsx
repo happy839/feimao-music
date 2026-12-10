@@ -14,9 +14,22 @@ export function VinylRecord({ src, playing, size, onClick }: Props) {
   const playingRef = useRef(playing);
   playingRef.current = playing;
   const [failed, setFailed] = useState(false);
+  const [placeholder, setPlaceholder] = useState(false);
 
   useEffect(() => {
     setFailed(false);
+    setPlaceholder(false);
+    let stop = false;
+    fetch(src)
+      .then((response) => {
+        if (!stop) setPlaceholder(response.headers.get('x-feimao-cover') === 'fallback' || !response.ok);
+      })
+      .catch(() => {
+        if (!stop) setPlaceholder(true);
+      });
+    return () => {
+      stop = true;
+    };
   }, [src]);
 
   useEffect(() => {
@@ -55,13 +68,14 @@ export function VinylRecord({ src, playing, size, onClick }: Props) {
     <button type="button" className={`vinyl-stage vinyl-${size}`} onClick={onClick} aria-label="唱片，点一下切换歌词">
       <span className="vinyl-rotor" ref={rotor} data-vinyl-rotor>
         <span className="vinyl-label">
-          {failed ? (
-            <img src="/icons/icon.svg" alt="" className="vinyl-fallback" />
-          ) : (
-            <img src={src} alt="" onError={() => setFailed(true)} />
-          )}
+          <img
+            src={failed || placeholder ? '/icons/cover-fallback.png' : src}
+            alt=""
+            className={failed || placeholder ? 'cover-fallback' : undefined}
+            onError={() => setFailed(true)}
+          />
         </span>
-        <span className="vinyl-hole" />
+        <span className={failed || placeholder ? 'vinyl-hole is-hidden' : 'vinyl-hole'} />
       </span>
       <span className="vinyl-gloss" />
     </button>

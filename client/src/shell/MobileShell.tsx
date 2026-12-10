@@ -4,11 +4,13 @@ import { searchTracks } from '../api';
 import { CustomSources } from '../components/CustomSources';
 import { LocalMusic } from '../components/LocalMusic';
 import { PlaylistBrowser } from '../components/PlaylistBrowser';
+import { CoverImage } from '../components/CoverImage';
 import { coverUrl, formatDuration, preferredVariant } from '../format';
 import { usePlayer } from '../player';
 import { StatusBanners, useLibrary } from './library';
 import { NowPlaying } from './NowPlaying';
 import '../mobile.css';
+import '../chrome.css';
 
 type Tab = 'discover' | 'search' | 'mine';
 type Mine = 'menu' | 'playlists' | 'local' | 'custom';
@@ -24,7 +26,13 @@ export function MobileShell() {
     <div className="m-shell">
       <div className="m-body">
         <StatusBanners />
-        {tab === 'discover' && <Discover onOpenPlaylist={() => { setTab('mine'); setMine('playlists'); setPlaylistOpen(true); }} />}
+        {tab === 'discover' && (
+          <Discover
+            onOpenPlaylist={() => { setTab('mine'); setMine('playlists'); setPlaylistOpen(true); }}
+            onAddSource={() => { setTab('mine'); setMine('custom'); }}
+            onLocal={() => { setTab('mine'); setMine('local'); }}
+          />
+        )}
         {tab === 'search' && <MobileSearch />}
         {tab === 'mine' && (
           <MinePage
@@ -38,7 +46,7 @@ export function MobileShell() {
       {player.item && !player.expanded && (
         <div className="m-mini">
           <button type="button" className="m-mini-main" onClick={() => player.setExpanded(true)}>
-            <img src={coverUrl(player.item.source, player.item.sourceTrackId)} alt="" />
+            <CoverImage src={coverUrl(player.item.source, player.item.sourceTrackId)} alt="" />
             <span>
               <strong>{player.item.title}</strong>
               <small>{player.item.artist}</small>
@@ -58,17 +66,20 @@ export function MobileShell() {
           <i style={{ width: `${progress(player.currentTime, player.duration || player.item.durationMs / 1000)}%` }} />
         </div>
       )}
-      <nav className="m-tabs" aria-label="手机导航">
+      {!(tab === 'mine' && mine === 'custom') && <nav className="m-tabs" aria-label="手机导航">
         <button type="button" aria-selected={tab === 'discover'} onClick={() => setTab('discover')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M12 8l2 6-6-2z" fill="currentColor"/></svg>
           发现
         </button>
         <button type="button" aria-selected={tab === 'search'} onClick={() => setTab('search')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M16 16l4 4" stroke="currentColor" strokeWidth="1.6"/></svg>
           搜索
         </button>
         <button type="button" aria-selected={tab === 'mine'} onClick={() => setTab('mine')}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M6 18c1.2-2.4 3-3.6 6-3.6S16.8 15.6 18 18" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg>
           我的
         </button>
-      </nav>
+      </nav>}
       {player.expanded && <NowPlaying />}
     </div>
   );
@@ -79,43 +90,42 @@ function progress(current: number, duration: number): number {
   return Math.max(0, Math.min(100, (current / duration) * 100));
 }
 
-function Discover({ onOpenPlaylist }: { onOpenPlaylist: () => void }) {
+function Discover({ onOpenPlaylist, onAddSource, onLocal }: { onOpenPlaylist: () => void; onAddSource: () => void; onLocal: () => void }) {
   const library = useLibrary();
 
   return (
     <div className="m-page">
-      <header className="m-hero">
-        <img src="/icons/icon.svg" alt="" width={48} height={48} />
-        <div>
-          <p>飞猫音乐</p>
-          <h1>发现</h1>
-        </div>
-      </header>
-      <section>
-        <div className="m-section-head">
+      <h1 className="m-discover-title">发现</h1>
+      {library.playlists.length === 0 ? (
+        <>
+          <section className="m-guide">
+            <div className="m-guide-art" aria-hidden="true">
+              <span className="vinyl-stage"><span className="vinyl-rotor"><span className="vinyl-label"><img src="/icons/cover-fallback.png" alt="" className="cover-fallback" /></span></span></span>
+            </div>
+            <h2>开始搭建你的音乐库</h2>
+            <p>添加一个音源或导入本地音乐，<br />就能开始听歌。</p>
+            <button type="button" className="primary-button" onClick={onAddSource}>添加音源</button>
+            <button type="button" className="ghost-button" onClick={onLocal}>导入本地音乐</button>
+          </section>
+          <section className="m-recent">
+            <h2>最近播放</h2>
+            <div className="m-recent-row" aria-hidden="true"><span>♪</span><span>♪</span><span>♪</span></div>
+            <small>播放后会出现在这里</small>
+          </section>
+        </>
+      ) : (
+        <section>
           <h2>我的歌单</h2>
-        </div>
-        {library.playlists.length === 0 && <p className="m-empty">还没有歌单。到「我的」里新建一个。</p>}
-        <div className="m-cards">
-          {library.playlists.map((playlist) => (
-            <button
-              key={playlist.id}
-              type="button"
-              className="m-card"
-              onClick={() => {
-                void library.selectPlaylist(playlist.id).then(onOpenPlaylist);
-              }}
-            >
-              <strong>{playlist.name}</strong>
-              <span>{playlist.trackCount} 首</span>
-            </button>
-          ))}
-        </div>
-      </section>
-      <section>
-        <h2>在线音源</h2>
-        <p className="m-empty">还没有内置曲库。到「我的」里添加自己的音源，或导入本地音乐。</p>
-      </section>
+          <div className="m-cards">
+            {library.playlists.map((playlist) => (
+              <button key={playlist.id} type="button" className="m-card" onClick={() => { void library.selectPlaylist(playlist.id).then(onOpenPlaylist); }}>
+                <strong>{playlist.name}</strong>
+                <span>{playlist.trackCount} 首</span>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
@@ -178,7 +188,7 @@ function TrackStack({ tracks }: { tracks: AggregatedTrack[] }) {
         return (
           <li key={track.key}>
             <button type="button" className="m-row" onClick={() => library.playAggregated(track, tracks)} disabled={!variant}>
-              <img src={variant ? coverUrl(variant.source, variant.sourceTrackId) : '/icons/icon.svg'} alt="" />
+              <CoverImage src={variant ? coverUrl(variant.source, variant.sourceTrackId) : '/icons/cover-fallback.png'} alt="" />
               <span>
                 <strong>{track.title}</strong>
                 <small>
@@ -213,9 +223,13 @@ function MinePage({
   if (mine === 'custom') {
     return (
       <div className="m-page m-sub">
-        <button type="button" className="m-text-btn" onClick={() => onMine('menu')}>
-          返回
-        </button>
+        <div className="m-subnav">
+          <button type="button" aria-label="返回" onClick={() => onMine('menu')}>
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M14.5 5 L7.5 12 L14.5 19" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+          </button>
+          <h1>添加音源</h1>
+          <span />
+        </div>
         <CustomSources onChanged={() => void library.reloadSources().catch(() => undefined)} />
       </div>
     );
@@ -253,22 +267,24 @@ function MinePage({
     );
   }
 
+  const sourceCount = library.sources.filter((source) => source.id.startsWith('c-')).length;
   return (
     <div className="m-page">
-      <header className="m-hero">
-        <img src="/icons/icon.svg" alt="" width={48} height={48} />
-        <div>
-          <p>{library.serverOk === false ? '服务未连接' : library.online ? '在线' : '离线'}</p>
-          <h1>我的</h1>
-        </div>
-      </header>
-      <ul className="m-menu">
-        <li><button type="button" onClick={() => onMine('playlists')}>歌单<span>{library.playlists.length}</span></button></li>
-        <li><button type="button" onClick={() => onMine('local')}>本地音乐</button></li>
-        <li><button type="button" onClick={() => onMine('custom')}>自定义音源</button></li>
-        <li><button type="button" onClick={() => library.setSourcesOpen(true)}>音源开关</button></li>
+      <h1 className="m-discover-title">我的</h1>
+      <div className="m-overview">
+        <div><strong>{library.playlists.length}</strong><span>歌单</span></div>
+        <div><strong>0</strong><span>本地歌曲</span></div>
+        <div><strong>{sourceCount}</strong><span>音源</span></div>
+        {library.playlists.length === 0 && sourceCount === 0 && (
+          <button type="button" className="m-add-link" onClick={() => onMine('custom')}>添加第一个音源 →</button>
+        )}
+      </div>
+      <ul className="m-group">
+        <li><button type="button" onClick={() => onMine('playlists')}><i className="m-ico gold" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M7 6h10M7 12h10M7 18h10" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>歌单<em>{library.playlists.length}</em></button></li>
+        <li><button type="button" onClick={() => onMine('local')}><i className="m-ico orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 8h6l2 2h8v8H4V8z" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>本地音乐<em>0</em></button></li>
+        <li><button type="button" onClick={() => onMine('custom')}><i className="m-ico brown" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>音源<em>{sourceCount}</em></button></li>
       </ul>
-      <p className="m-note">个人学习与自用。不绕过会员和版权限制。</p>
+      <p className="m-legal">v0.5.5 · 个人学习与自用。不绕过会员和版权限制。</p>
     </div>
   );
 }

@@ -12,7 +12,7 @@ import { HttpError } from './errors';
 import type { PlaylistStore } from './playlists';
 import { isAllowedPlayUrl } from './plugins/http';
 import type { Registry } from './plugins/registry';
-import { loadCover } from './services/cover';
+import { loadCover, placeholder } from './services/cover';
 import type { Playback } from './services/playback';
 import { searchAll } from './services/search';
 import { sendAudio } from './services/stream';
@@ -178,7 +178,10 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
     const trackId = requireTrackId(queryValue(request.query, 'trackId'));
     if (source === 'local') {
       const bytes = localCoverBytes(trackId);
-      if (!bytes) return reply.type('image/svg+xml; charset=utf-8').send('<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="#2a130e"/><text x="32" y="40" text-anchor="middle" fill="#fff4ea" font-size="28">本</text></svg>');
+      if (!bytes) {
+        const cover = placeholder();
+        return reply.header('X-Feimao-Cover', 'fallback').type(cover.type).send(cover.body);
+      }
       return reply.type('image/jpeg').send(bytes);
     }
     const controller = new AbortController();
@@ -186,6 +189,7 @@ export function registerRoutes(app: FastifyInstance, deps: Deps): void {
     try {
       const trusted = deps.custom.list().find((item) => item.id === source)?.baseUrl;
       const cover = await loadCover(deps.registry, source, trackId, controller.signal, trusted);
+      if (cover.fallback) reply.header('X-Feimao-Cover', 'fallback');
       return reply.type(cover.type).header('Cache-Control', 'public, max-age=3600').send(cover.body);
     } finally {
       clearTimeout(timer);

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import type { AggregatedTrack } from '../../../shared/types';
 import { searchTracks } from '../api';
+import { CoverImage } from './CoverImage';
 import { coverUrl, formatDuration, preferredVariant } from '../format';
 import { usePlayer } from '../player';
 
@@ -90,12 +91,7 @@ export function SearchView({ onPlay, onAdd }: Props) {
           );
           return (
             <article className={current ? 'track is-playing' : 'track'} key={track.key} onClick={() => !blocked && onPlay(track, tracks)}>
-              <img
-                src={coverUrl(track.coverSource, track.coverTrackId)}
-                alt=""
-                width={56}
-                height={56}
-              />
+              <CoverImage src={coverUrl(track.coverSource, track.coverTrackId)} alt="" width={56} height={56} />
               <div className="track-text">
                 <h3>{track.title}</h3>
                 <p>

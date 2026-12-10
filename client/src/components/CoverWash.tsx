@@ -43,6 +43,11 @@ export function CoverWash({ src }: Props) {
       <img
         src={src}
         alt=""
+        onError={(event) => {
+          if (!event.currentTarget.src.endsWith('/icons/cover-fallback.png')) {
+            event.currentTarget.src = '/icons/cover-fallback.png';
+          }
+        }}
         onLoad={(event) => {
           try {
             setTint(sampleWarm(event.currentTarget));

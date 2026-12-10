@@ -58,7 +58,7 @@ app.whenReady().then(async () => {
     minWidth: 800,
     minHeight: 600,
     title: '飞猫音乐',
-    icon: path.join(__dirname, '../client/public/icons/icon-512.png'),
+    icon: path.join(__dirname, 'icon.ico'),
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),

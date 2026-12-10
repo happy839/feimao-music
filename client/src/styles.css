@@ -242,6 +242,8 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
 }
 .vinyl-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .vinyl-fallback { object-fit: contain !important; padding: 18%; background: transparent; }
+.vinyl-label .cover-fallback { width: 100%; height: 100%; object-fit: cover !important; padding: 0; }
+.vinyl-hole.is-hidden { display: none; }
 .vinyl-hole {
   position: absolute;
   left: 50%;

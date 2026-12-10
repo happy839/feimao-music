@@ -253,7 +253,9 @@ describe('插件接口', () => {
       assert.equal(found.tracks[0]?.title, '晚风邮局');
       const cover = await app.inject({ method: 'GET', url: '/api/cover?source=demo&trackId=fm-night' });
       assert.equal(cover.statusCode, 200);
-      assert.match(cover.body, /晚风邮局/);
+      assert.match(String(cover.headers['content-type']), /png/);
+      assert.equal(cover.headers['x-feimao-cover'], 'fallback');
+      assert.equal(cover.rawPayload.subarray(0, 8).toString('hex'), '89504e470d0a1a0a');
     } finally {
       await app.close();
     }

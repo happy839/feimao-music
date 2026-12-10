@@ -1,7 +1,7 @@
 {
   "name": "feimao",
   "private": true,
-  "version": "0.5.0",
+  "version": "0.5.5",
   "main": "electron/main.cjs",
   "description": "飞猫音乐：自己添加音源的播放平台",
   "engines": {
@@ -81,7 +81,7 @@
       "node_modules/kuroshiro-analyzer-kuromoji/**/*"
     ],
     "win": {
-      "icon": "client/public/icons/icon-512.png",
+      "icon": "assets/icon/icon.ico",
       "signAndEditExecutable": false,
       "target": ["nsis", "portable"]
     },

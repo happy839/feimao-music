@@ -19,10 +19,33 @@ export function PlayerPanel({ layout, onAdd }: Props) {
   return (
     <aside className={layout === 'overlay' ? 'player-panel open' : 'player-panel'} aria-label="正在播放">
       {!player.item && (
-        <div className="welcome">
-          <img src="/icons/icon.svg" alt="" width={72} height={72} />
-          <h2>飞猫音乐</h2>
-          <p>先添加自己的音源，或播放本地音乐和歌单里的歌。</p>
+        <div className="standby">
+          <div className="vinyl-stage vinyl-md standby-disc" aria-hidden="true">
+            <span className="vinyl-rotor">
+              <span className="vinyl-label standby-label">
+                <img src="/icons/cover-fallback.png" alt="" className="cover-fallback" />
+              </span>
+              <span className="vinyl-hole" />
+            </span>
+            <span className="vinyl-gloss" />
+          </div>
+          <p>还没有在播放的歌</p>
+          <label className="seek-label standby-seek">
+            <span className="time">0:00</span>
+            <input className="seek" type="range" min={0} max={1} value={0} disabled aria-label="播放进度" />
+            <span className="time">0:00</span>
+          </label>
+          <div className="transport standby-transport">
+            <button type="button" className="transport-side" disabled aria-label="上一首">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M6 5h2.2v14H6V5zm12.8 0v14L9.2 12l9.6-7z" /></svg>
+            </button>
+            <button type="button" className="transport-play" disabled aria-label="播放">
+              <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M8 5.2v13.6l11-6.8L8 5.2z" /></svg>
+            </button>
+            <button type="button" className="transport-side" disabled aria-label="下一首">
+              <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M15.8 5H18v14h-2.2V5zM5.2 5l9.6 7-9.6 7V5z" /></svg>
+            </button>
+          </div>
         </div>
       )}
       {player.item && (

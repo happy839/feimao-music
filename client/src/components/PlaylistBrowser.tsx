@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import type { PlaylistDetail, PlaylistSummary, PlaylistTrack } from '../../../shared/types';
+import { CoverImage } from './CoverImage';
 import { coverUrl, formatDuration } from '../format';
 import { usePlayer } from '../player';
 
@@ -15,6 +16,7 @@ interface Props {
   onPlay: (tracks: PlaylistTrack[], index: number) => void;
   onBack?: () => void;
   backLabel?: string;
+  rail?: boolean;
 }
 
 export function PlaylistBrowser({
@@ -29,9 +31,11 @@ export function PlaylistBrowser({
   onPlay,
   onBack,
   backLabel = '返回搜索',
+  rail = false,
 }: Props) {
   const player = usePlayer();
   const [name, setName] = useState('');
+  const [adding, setAdding] = useState(false);
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -42,6 +46,7 @@ export function PlaylistBrowser({
     const next = name.trim();
     if (!next || busy) return;
     setName('');
+    setAdding(false);
     setBusy(true);
     try {
       await onCreate(next);
@@ -52,7 +57,48 @@ export function PlaylistBrowser({
 
   return (
     <div className="playlist-browser">
-      {mode !== 'detail' && (
+      {mode !== 'detail' && rail && (
+        <div className="playlist-list rail-list">
+          <div className="rail-head">
+            <h2>歌单</h2>
+            <button type="button" className="rail-plus" aria-label="新建歌单" onClick={() => setAdding(true)}>
+              +
+            </button>
+          </div>
+          {adding && (
+            <form className="create-row" onSubmit={(event) => void create(event)}>
+              <input
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="歌单名称"
+                aria-label="新歌单名称"
+                maxLength={30}
+                autoFocus
+              />
+            </form>
+          )}
+          {playlists.length === 0 && !adding && (
+            <button type="button" className="rail-empty" onClick={() => setAdding(true)}>
+              + 新建歌单
+            </button>
+          )}
+          <ul>
+            {playlists.map((playlist) => (
+              <li key={playlist.id}>
+                <button
+                  type="button"
+                  className={active?.id === playlist.id ? 'rail-item on' : 'rail-item'}
+                  onClick={() => onSelect(playlist.id)}
+                >
+                  <strong>{playlist.name}</strong>
+                  <span>{playlist.trackCount}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {mode !== 'detail' && !rail && (
         <div className="playlist-list">
           <h2>歌单</h2>
           <form className="create-row" onSubmit={(event) => void create(event)}>
@@ -150,7 +196,7 @@ export function PlaylistBrowser({
                     key={track.id}
                     onClick={() => onPlay(active.tracks, index)}
                   >
-                    <img src={coverUrl(track.source, track.sourceTrackId)} alt="" width={56} height={56} />
+                    <CoverImage src={coverUrl(track.source, track.sourceTrackId)} alt="" width={56} height={56} />
                     <div className="track-text">
                       <h3>{track.title}</h3>
                       <p>

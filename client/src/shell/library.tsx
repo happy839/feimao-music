@@ -25,7 +25,7 @@ export interface PendingAdd {
   sourceTrackId: string;
 }
 
-export type PanelName = 'none' | 'custom' | 'local';
+export type PanelName = 'none' | 'custom' | 'local' | 'sources';
 
 interface LibraryValue {
   online: boolean;
