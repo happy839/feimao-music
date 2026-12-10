@@ -3,6 +3,8 @@ import { CoverWash } from '../components/CoverWash';
 import { LyricStack } from '../components/LyricStack';
 import { SeekBar, Transport } from '../components/Transport';
 import { VinylRecord } from '../components/VinylRecord';
+import { useOpenPure } from '../pure/context';
+import { PureEntry } from '../pure/PureStage';
 import { publishMediaSession, useCoverArt } from '../covers/useCoverArt';
 import { activeLyricIndex } from '../format';
 import { usePlayer } from '../player';
@@ -10,6 +12,7 @@ import { usePlayer } from '../player';
 /** 手机全屏：上滑看歌词，下滑或点唱片回到黑胶。 */
 export function NowPlaying() {
   const player = usePlayer();
+  const openPure = useOpenPure();
   const [lyricsOn, setLyricsOn] = useState(false);
   const start = useRef<{ x: number; y: number } | null>(null);
   const swiped = useRef(false);
@@ -64,6 +67,7 @@ export function NowPlaying() {
       onTouchEnd={onTouchEnd}
     >
       <CoverWash src={art.url} />
+      <PureEntry onOpen={openPure} />
       <button type="button" className="chevron" aria-label="关闭" onClick={() => player.setExpanded(false)}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M6 9.5 12 15l6-5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />

@@ -32,6 +32,13 @@ function waitForServer() {
   });
 }
 
+ipcMain.handle('set-fullscreen', (event, on) => {
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return false;
+  win.setFullScreen(Boolean(on));
+  return win.isFullScreen();
+});
+
 ipcMain.handle('pick-folder', async () => {
   const result = await dialog.showOpenDialog({
     title: '选择音乐文件夹',
@@ -67,6 +74,9 @@ app.whenReady().then(async () => {
       sandbox: false,
     },
   });
+  const sendFull = (full) => window.webContents.send('fullscreen-change', full);
+  window.on('enter-full-screen', () => sendFull(true));
+  window.on('leave-full-screen', () => sendFull(false));
   await window.loadURL(`http://127.0.0.1:${port}/`);
 });
 

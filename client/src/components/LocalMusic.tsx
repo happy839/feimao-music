@@ -13,14 +13,6 @@ interface LocalTrack {
   durationMs: number;
 }
 
-declare global {
-  interface Window {
-    feimaoDesktop?: {
-      pickFolder: () => Promise<string | null>;
-    };
-  }
-}
-
 export function LocalMusic({ onClose }: { onClose: () => void }) {
   const [folder, setFolder] = useState('');
   const [tracks, setTracks] = useState<LocalTrack[]>([]);

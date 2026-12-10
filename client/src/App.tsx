@@ -1,5 +1,6 @@
 import { PlayerProvider } from './player';
 import { useAppLayout } from './platform';
+import { PureRoot } from './pure/context';
 import { DesktopShell } from './shell/DesktopShell';
 import { LibraryProvider } from './shell/library';
 import { MobileShell } from './shell/MobileShell';
@@ -13,7 +14,9 @@ export function App() {
   return (
     <PlayerProvider>
       <LibraryProvider>
-        <ShellSwitch />
+        <PureRoot>
+          <ShellSwitch />
+        </PureRoot>
       </LibraryProvider>
     </PlayerProvider>
   );

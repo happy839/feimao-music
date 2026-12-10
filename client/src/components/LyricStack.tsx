@@ -7,6 +7,8 @@ interface Props {
   lines: LyricLine[];
   active: number;
   onSeek: (time: number) => void;
+  /** 纯享里不画顶部开关，当前行对准歌词区域 45% 的高度。 */
+  pure?: boolean;
 }
 
 function textOf(line: LyricLine, role: LyricRole): string {
@@ -16,7 +18,7 @@ function textOf(line: LyricLine, role: LyricRole): string {
 }
 
 /** 播放时只显示歌词本身。勾选和排序都在顶部工具条里，拖动的是三层，不是每一句。 */
-export function LyricStack({ lines, active, onSeek }: Props) {
+export function LyricStack({ lines, active, onSeek, pure = false }: Props) {
   const [order, setOrder] = useLyricOrder();
   const [shown, setShown] = useLyricVisibility();
   const [sorting, setSorting] = useState(false);
@@ -28,26 +30,46 @@ export function LyricStack({ lines, active, onSeek }: Props) {
 
   useEffect(() => {
     let frame = 0;
-    const align = () => {
+    let stopped = false;
+    const measure = () => {
       const node = lineRefs.current[active];
       const port = scroller.current;
       if (!node || !port || active < 0) return;
       const nodeBox = node.getBoundingClientRect();
-      const vinyl = port.closest('.player-split')?.querySelector('.vinyl-stage');
+      const portBox = port.getBoundingClientRect();
+      const vinyl = pure ? null : port.closest('.player-split')?.querySelector('.vinyl-stage');
       const vinylBox = vinyl?.getBoundingClientRect();
       const targetMid = vinylBox
         ? vinylBox.top + vinylBox.height / 2 + 14
-        : port.getBoundingClientRect().top + port.getBoundingClientRect().height / 2;
+        : portBox.top + portBox.height * (pure ? 0.45 : 0.5);
       const delta = nodeBox.top + nodeBox.height / 2 - targetMid;
-      if (Math.abs(delta) < 2) return;
-      port.scrollTop += delta;
+      const start = port.scrollTop;
+      const max = Math.max(0, port.scrollHeight - port.clientHeight);
+      const end = Math.max(0, Math.min(max, start + delta));
+      if (Math.abs(end - start) < 2) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!pure || reduce) {
+        port.scrollTop = end;
+        return;
+      }
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        if (stopped) return;
+        const progress = Math.min(1, (now - t0) / 300);
+        const eased = 1 - (1 - progress) ** 3;
+        port.scrollTop = start + (end - start) * eased;
+        if (progress < 1) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(() => {
-      align();
-      frame = requestAnimationFrame(align);
+      frame = requestAnimationFrame(measure);
     });
-    return () => cancelAnimationFrame(frame);
-  }, [active, lines, order, shown]);
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+    };
+  }, [active, lines, order, shown, pure]);
 
   function onPointerDown(event: PointerEvent<HTMLButtonElement>, role: LyricRole) {
     if (!sorting) return;
@@ -79,14 +101,17 @@ export function LyricStack({ lines, active, onSeek }: Props) {
 
   return (
     <div className="lyric-sheet">
-      <div className="lyric-toolbar">
+      {pure ? null : <div className="lyric-toolbar">
         {order.map((role) => (
           <button
             key={role}
             type="button"
             className={shown[role] ? 'lyric-chip on' : 'lyric-chip'}
             onClick={() => {
-              if (!sorting) setShown(role, !shown[role]);
+              if (sorting) return;
+              const visibleCount = order.filter((item) => shown[item]).length;
+              if (shown[role] && visibleCount <= 1) return;
+              setShown(role, !shown[role]);
             }}
             onPointerDown={(event) => onPointerDown(event, role)}
             onPointerMove={onPointerMove}
@@ -100,7 +125,7 @@ export function LyricStack({ lines, active, onSeek }: Props) {
         <button type="button" className={sorting ? 'lyric-chip sort active' : 'lyric-chip sort'} onClick={() => setSorting((value) => !value)}>
           排序
         </button>
-      </div>
+      </div>}
       <div className="lyric-scroll" ref={scroller}>
         {lines.map((line, index) => (
           <div

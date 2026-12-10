@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { parseLyricOrder, parseLyricVisibility, type LyricRole, type LyricVisibility } from '../../shared/lyric-order';
 
 const STORAGE_KEY = 'feimao.lyric.order';
@@ -18,9 +18,15 @@ export function writeLyricOrder(order: LyricRole[]): void {
 
 export function useLyricOrder(): [LyricRole[], (order: LyricRole[]) => void] {
   const [order, setOrder] = useState<LyricRole[]>(readLyricOrder);
+  useEffect(() => {
+    const sync = () => setOrder(readLyricOrder());
+    window.addEventListener('feimao-lyric-order', sync);
+    return () => window.removeEventListener('feimao-lyric-order', sync);
+  }, []);
   function update(next: LyricRole[]) {
-    setOrder(next);
     writeLyricOrder(next);
+    setOrder(next);
+    window.dispatchEvent(new Event('feimao-lyric-order'));
   }
   return [order, update];
 }
@@ -35,12 +41,16 @@ export function readLyricVisibility(): LyricVisibility {
 
 export function useLyricVisibility(): [LyricVisibility, (role: LyricRole, shown: boolean) => void] {
   const [shown, setShown] = useState<LyricVisibility>(readLyricVisibility);
+  useEffect(() => {
+    const sync = () => setShown(readLyricVisibility());
+    window.addEventListener('feimao-lyric-visible', sync);
+    return () => window.removeEventListener('feimao-lyric-visible', sync);
+  }, []);
   function update(role: LyricRole, visible: boolean) {
-    setShown((current) => {
-      const next = { ...current, [role]: visible };
-      localStorage.setItem(VISIBILITY_KEY, JSON.stringify(next));
-      return next;
-    });
+    const next = { ...readLyricVisibility(), [role]: visible };
+    localStorage.setItem(VISIBILITY_KEY, JSON.stringify(next));
+    setShown(next);
+    window.dispatchEvent(new Event('feimao-lyric-visible'));
   }
   return [shown, update];
 }

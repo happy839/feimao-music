@@ -25,6 +25,7 @@ export interface QueueItem {
 }
 
 type Status = 'idle' | 'loading' | 'playing' | 'paused' | 'error';
+export type PlayMode = 'order' | 'loop' | 'one' | 'shuffle';
 
 interface PlayerState {
   item: QueueItem | null;
@@ -62,6 +63,8 @@ interface PlayerApi extends PlayerState {
   seek: (time: number) => void;
   setVolume: (volume: number) => void;
   setExpanded: (expanded: boolean) => void;
+  playMode: PlayMode;
+  cyclePlayMode: () => void;
 }
 
 const PlayerContext = createContext<PlayerApi | null>(null);
@@ -73,6 +76,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   const generation = useRef(0);
   const playingGen = useRef(0);
   const [state, setState] = useState<PlayerState>(initial);
+  const [playMode, setPlayMode] = useState<PlayMode>('order');
+  const modeRef = useRef<PlayMode>('order');
+  const stepRef = useRef<(dir: 1 | -1) => void>(() => undefined);
 
   const playIndex = useCallback(async (index: number) => {
     const item = queueRef.current[index];
@@ -132,14 +138,39 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
     },
     [playIndex],
   );
-  const next = useCallback(() => {
-    if (indexRef.current + 1 >= queueRef.current.length) return;
-    void playIndex(indexRef.current + 1);
+  const step = useCallback((dir: 1 | -1) => {
+    const len = queueRef.current.length;
+    if (!len) return;
+    const mode = modeRef.current;
+    if (dir === 1 && mode === 'one') {
+      const audio = audioRef.current;
+      if (!audio) return;
+      audio.currentTime = 0;
+      void audio.play().catch(() => undefined);
+      return;
+    }
+    if (dir === 1 && mode === 'shuffle' && len > 1) {
+      let pick = indexRef.current;
+      while (pick === indexRef.current) pick = Math.floor(Math.random() * len);
+      void playIndex(pick);
+      return;
+    }
+    let nextIndex = indexRef.current + dir;
+    if (nextIndex >= len) nextIndex = mode === 'loop' ? 0 : -1;
+    if (nextIndex < 0) nextIndex = mode === 'loop' ? len - 1 : -1;
+    if (nextIndex >= 0) void playIndex(nextIndex);
   }, [playIndex]);
-  const prev = useCallback(() => {
-    if (indexRef.current <= 0) return;
-    void playIndex(indexRef.current - 1);
-  }, [playIndex]);
+  stepRef.current = step;
+  const next = useCallback(() => step(1), [step]);
+  const prev = useCallback(() => step(-1), [step]);
+  const cyclePlayMode = useCallback(() => {
+    const order: PlayMode[] = ['order', 'loop', 'one', 'shuffle'];
+    setPlayMode((current) => {
+      const nextMode = order[(order.indexOf(current) + 1) % order.length];
+      modeRef.current = nextMode;
+      return nextMode;
+    });
+  }, []);
   const toggle = useCallback(() => {
     const audio = audioRef.current;
     if (!audio?.src) return;
@@ -178,8 +209,8 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
   }, [seek, toggle]);
 
   const api = useMemo<PlayerApi>(
-    () => ({ ...state, playQueue, toggle, next, prev, seek, setVolume, setExpanded }),
-    [state, playQueue, toggle, next, prev, seek, setVolume, setExpanded],
+    () => ({ ...state, playQueue, toggle, next, prev, seek, setVolume, setExpanded, playMode, cyclePlayMode }),
+    [state, playQueue, toggle, next, prev, seek, setVolume, setExpanded, playMode, cyclePlayMode],
   );
 
   return (
@@ -205,8 +236,9 @@ export function PlayerProvider({ children }: { children: ReactNode }) {
           setState((current) => (current.status === 'loading' ? current : { ...current, status: 'paused' }));
         }}
         onEnded={() => {
-          if (indexRef.current + 1 < queueRef.current.length) void playIndex(indexRef.current + 1);
-          else setState((current) => ({ ...current, status: 'paused' }));
+          const atEnd = indexRef.current + 1 >= queueRef.current.length;
+          stepRef.current(1);
+          if (modeRef.current === 'order' && atEnd) setState((current) => ({ ...current, status: 'paused' }));
         }}
         onError={() => {
           setState((current) =>

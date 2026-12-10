@@ -6,6 +6,8 @@ import { CoverWash } from './CoverWash';
 import { LyricStack } from './LyricStack';
 import { SeekBar, Transport } from './Transport';
 import { VinylRecord } from './VinylRecord';
+import { useOpenPure } from '../pure/context';
+import { PureEntry } from '../pure/PureStage';
 
 interface Props {
   layout: 'side' | 'overlay';
@@ -14,6 +16,7 @@ interface Props {
 
 export function PlayerPanel({ layout, onAdd }: Props) {
   const player = usePlayer();
+  const openPure = useOpenPure();
   const playing = player.status === 'playing';
   const duration = player.duration || (player.item ? player.item.durationMs / 1000 : 0);
   const active = activeLyricIndex(player.lyrics, player.currentTime);
@@ -61,6 +64,7 @@ export function PlayerPanel({ layout, onAdd }: Props) {
       )}
       {player.item && (
         <>
+          <PureEntry onOpen={openPure} />
           <CoverWash src={art.url} />
           <div className="player-split">
             <div className="player-disc">

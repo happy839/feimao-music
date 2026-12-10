@@ -95,7 +95,7 @@ export function DesktopShell() {
               onPlay={library.playPlaylist}
             />
             <CoverSetting />
-            <p className="rail-legal">v0.5.6 · 个人学习与自用。不绕过会员和版权限制。</p>
+            <p className="rail-legal">v0.5.7 · 个人学习与自用。不绕过会员和版权限制。</p>
           </aside>
           <main>
             {libraryEmpty && center === 'search' ? (
