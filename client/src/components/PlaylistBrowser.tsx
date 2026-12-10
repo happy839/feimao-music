@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import type { PlaylistDetail, PlaylistSummary, PlaylistTrack } from '../../../shared/types';
 import { CoverImage } from './CoverImage';
-import { coverUrl, formatDuration } from '../format';
+import { formatDuration } from '../format';
 import { usePlayer } from '../player';
 
 interface Props {
@@ -196,7 +196,7 @@ export function PlaylistBrowser({
                     key={track.id}
                     onClick={() => onPlay(active.tracks, index)}
                   >
-                    <CoverImage src={coverUrl(track.source, track.sourceTrackId)} alt="" width={56} height={56} />
+                    <CoverImage source={track.source} trackId={track.sourceTrackId} title={track.title} artist={track.artist} alt="" width={56} height={56} />
                     <div className="track-text">
                       <h3>{track.title}</h3>
                       <p>

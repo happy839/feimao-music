@@ -106,13 +106,22 @@ export async function scanLocalFolder(folder: string): Promise<{ added: number; 
       album = metadata.common.album?.trim() || '';
       durationMs = Math.round((metadata.format.duration || 0) * 1000);
       const picture = metadata.common.picture?.[0];
-      if (picture) {
-        const id = trackId(filePath);
-        fs.writeFileSync(path.join(coverDir, `${id}.img`), Buffer.from(picture.data));
+      const id = trackId(filePath);
+      const folderArt = picture ? null : folderCover(filePath);
+      const bytes = picture ? Buffer.from(picture.data) : folderArt;
+      const dest = path.join(coverDir, `${id}.img`);
+      if (bytes && bytes.length > 32) {
+        fs.writeFileSync(dest, bytes);
         hasCover = 1;
+      } else if (fs.existsSync(dest)) {
+        fs.unlinkSync(dest);
       }
     } catch {
-      // 标签读不出来时，仍然用文件名收进曲库。
+      const folderArt = folderCover(filePath);
+      if (folderArt) {
+        fs.writeFileSync(path.join(coverDir, `${trackId(filePath)}.img`), folderArt);
+        hasCover = 1;
+      }
     }
     db()
       .prepare(
@@ -157,6 +166,22 @@ export function localFilePath(id: string): string | null {
   const row = db().prepare('SELECT file_path FROM local_tracks WHERE id = ?').get(id) as { file_path: string } | undefined;
   if (!row || !fs.existsSync(row.file_path)) return null;
   return row.file_path;
+}
+
+const FOLDER_COVERS = ['cover.jpg', 'cover.jpeg', 'cover.png', 'folder.jpg', 'folder.jpeg', 'folder.png', 'Cover.jpg', 'Folder.jpg'];
+
+function folderCover(filePath: string): Buffer | null {
+  const dir = path.dirname(filePath);
+  for (const name of FOLDER_COVERS) {
+    const candidate = path.join(dir, name);
+    try {
+      const stat = fs.statSync(candidate);
+      if (stat.isFile() && stat.size > 32 && stat.size < 2_000_000) return fs.readFileSync(candidate);
+    } catch {
+      // 这个名字不存在就试下一个。
+    }
+  }
+  return null;
 }
 
 export function localCoverBytes(id: string): Buffer | null {

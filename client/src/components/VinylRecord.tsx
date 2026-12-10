@@ -2,35 +2,30 @@ import { useEffect, useRef, useState } from 'react';
 
 interface Props {
   src: string;
+  fallback?: boolean;
   playing: boolean;
   size: 'lg' | 'md' | 'mini';
   onClick?: () => void;
 }
 
-/** 黑胶唱片。封面在中心标签里，播放时转动，暂停时停在当前角度。 */
-export function VinylRecord({ src, playing, size, onClick }: Props) {
+/** 黑胶唱片。封面在中心标签里，跟着唱片转，暂停时停在当前角度。 */
+export function VinylRecord({ src, fallback = false, playing, size, onClick }: Props) {
   const rotor = useRef<HTMLSpanElement>(null);
   const angle = useRef(0);
   const playingRef = useRef(playing);
   playingRef.current = playing;
-  const [failed, setFailed] = useState(false);
-  const [placeholder, setPlaceholder] = useState(false);
+  const [shown, setShown] = useState(src);
+  const [clear, setClear] = useState(true);
 
   useEffect(() => {
-    setFailed(false);
-    setPlaceholder(false);
-    let stop = false;
-    fetch(src)
-      .then((response) => {
-        if (!stop) setPlaceholder(response.headers.get('x-feimao-cover') === 'fallback' || !response.ok);
-      })
-      .catch(() => {
-        if (!stop) setPlaceholder(true);
-      });
-    return () => {
-      stop = true;
-    };
-  }, [src]);
+    if (src === shown) return;
+    setClear(false);
+    const timer = window.setTimeout(() => {
+      setShown(src);
+      requestAnimationFrame(() => setClear(true));
+    }, 160);
+    return () => window.clearTimeout(timer);
+  }, [src, shown]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -65,17 +60,12 @@ export function VinylRecord({ src, playing, size, onClick }: Props) {
   }, []);
 
   return (
-    <button type="button" className={`vinyl-stage vinyl-${size}`} onClick={onClick} aria-label="唱片，点一下切换歌词">
+    <button type="button" className={`vinyl-stage vinyl-${size}${fallback ? '' : ' has-cover'}`} onClick={onClick} aria-label="唱片，点一下切换歌词">
       <span className="vinyl-rotor" ref={rotor} data-vinyl-rotor>
         <span className="vinyl-label">
-          <img
-            src={failed || placeholder ? '/icons/cover-fallback.png' : src}
-            alt=""
-            className={failed || placeholder ? 'cover-fallback' : undefined}
-            onError={() => setFailed(true)}
-          />
+          <img src={shown} alt="" className={fallback ? 'cover-fallback' : undefined} style={{ opacity: clear ? 1 : 0 }} />
         </span>
-        <span className={failed || placeholder ? 'vinyl-hole is-hidden' : 'vinyl-hole'} />
+        <span className={fallback ? 'vinyl-hole is-hidden' : 'vinyl-hole'} />
       </span>
       <span className="vinyl-gloss" />
     </button>

@@ -1,18 +1,15 @@
-import { useEffect, useState, type ImgHTMLAttributes } from 'react';
+import type { ImgHTMLAttributes } from 'react';
+import { useCoverArt } from '../covers/useCoverArt';
 
-const FALLBACK = '/icons/cover-fallback.png';
+interface Props extends ImgHTMLAttributes<HTMLImageElement> {
+  source: string;
+  trackId: string;
+  title: string;
+  artist: string;
+}
 
-/** 封面图。没有图或加载失败时用金色标签上的飞猫，不用文字。 */
-export function CoverImage({ src, ...rest }: ImgHTMLAttributes<HTMLImageElement> & { src: string }) {
-  const [url, setUrl] = useState(src);
-  useEffect(() => setUrl(src), [src]);
-  return (
-    <img
-      {...rest}
-      src={url}
-      onError={() => {
-        if (url !== FALLBACK) setUrl(FALLBACK);
-      }}
-    />
-  );
+/** 列表和迷你条上的封面。没有图时用金色飞猫标签。 */
+export function CoverImage({ source, trackId, title, artist, alt = '', ...rest }: Props) {
+  const art = useCoverArt({ source, trackId, title, artist });
+  return <img {...rest} src={art.url} alt={alt} />;
 }

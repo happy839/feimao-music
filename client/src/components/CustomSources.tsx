@@ -17,7 +17,7 @@ const CAPS: { key: CapKey; title: string; hint: string; list?: boolean; url?: bo
   { key: 'search', title: '搜索', hint: '用关键词向这个软件要歌曲列表。', list: true, song: true, cover: true },
   { key: 'getPlayUrl', title: '播放地址', hint: '用歌曲编号要可播放的文件地址。没有地址就当这首歌不能播。', url: true },
   { key: 'getLyric', title: '歌词', hint: '可以是带时间的 LRC 文本，也可以是歌词数组。', lyric: true },
-  { key: 'getCover', title: '封面', hint: '封面图片的网址。', cover: true },
+  { key: 'getCover', title: '封面', hint: '封面图片的网址。搜索结果里的 cover、pic、artwork 也会认。', cover: true },
   { key: 'getPlaylist', title: '歌单', hint: '用歌单编号一次取出很多首歌。导入功能以后会用到。', list: true, song: true, name: true },
 ];
 

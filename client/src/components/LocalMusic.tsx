@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { localTracks, scanLocalFolder } from '../api';
+import { saveParsedCover } from '../covers/resolve';
 import { isPhoneApp, rememberPhoneTrack } from '../standalone/dispatch';
 
 interface LocalTrack {
@@ -23,7 +24,7 @@ declare global {
 export function LocalMusic({ onClose }: { onClose: () => void }) {
   const [folder, setFolder] = useState('');
   const [tracks, setTracks] = useState<LocalTrack[]>([]);
-  const [message, setMessage] = useState('选择一个文件夹。支持 mp3、flac、m4a、ogg、wav，并会认旁边的同名 .lrc 歌词。');
+  const [message, setMessage] = useState('选择一个文件夹。支持 mp3、flac、m4a、ogg、wav。会读取文件里的封面，或同目录的 cover.jpg、folder.jpg，并认旁边的同名 .lrc 歌词。');
   const [busy, setBusy] = useState(false);
 
   async function refresh() {
@@ -79,20 +80,25 @@ export function LocalMusic({ onClose }: { onClose: () => void }) {
             multiple
             onChange={(event) => {
               const files = [...(event.target.files ?? [])];
-              for (const file of files) {
-                if (!/\.(mp3|flac|m4a|ogg|wav)$/i.test(file.name)) continue;
-                const title = file.name.replace(/\.[^.]+$/, '');
-                rememberPhoneTrack({
-                  id: `p${Math.random().toString(16).slice(2, 10)}`,
-                  title,
-                  artist: '未知歌手',
-                  album: '',
-                  durationMs: 0,
-                  url: URL.createObjectURL(file),
-                });
-              }
-              setMessage(`已从手机加入 ${files.length} 个文件。`);
-              void refresh();
+              void (async () => {
+                for (const file of files) {
+                  if (!/\.(mp3|flac|m4a|ogg|wav)$/i.test(file.name)) continue;
+                  const title = file.name.replace(/\.[^.]+$/, '');
+                  const id = `p${Math.random().toString(16).slice(2, 10)}`;
+                  const bytes = new Uint8Array(await file.arrayBuffer());
+                  await saveParsedCover('local', id, bytes);
+                  rememberPhoneTrack({
+                    id,
+                    title,
+                    artist: '未知歌手',
+                    album: '',
+                    durationMs: 0,
+                    url: URL.createObjectURL(file),
+                  });
+                }
+                setMessage(`已从手机加入 ${files.length} 个文件。`);
+                await refresh();
+              })();
             }}
           />
         </label>

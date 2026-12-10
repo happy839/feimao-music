@@ -4,6 +4,7 @@ import { PlaylistBrowser } from '../components/PlaylistBrowser';
 import { SearchView } from '../components/SearchView';
 import { localTracks } from '../api';
 import { usePlayer } from '../player';
+import { CoverSetting } from '../covers/CoverSetting';
 import { SourcesPage } from './SourcesPage';
 import { LocalMusic } from '../components/LocalMusic';
 import { StatusBanners, useLibrary } from './library';
@@ -93,7 +94,8 @@ export function DesktopShell() {
               onRemoveTrack={async () => undefined}
               onPlay={library.playPlaylist}
             />
-            <p className="rail-legal">v0.5.5 · 个人学习与自用。不绕过会员和版权限制。</p>
+            <CoverSetting />
+            <p className="rail-legal">v0.5.6 · 个人学习与自用。不绕过会员和版权限制。</p>
           </aside>
           <main>
             {libraryEmpty && center === 'search' ? (

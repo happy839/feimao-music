@@ -1,9 +1,10 @@
-import { useRef, useState, type TouchEvent } from 'react';
+import { useEffect, useRef, useState, type TouchEvent } from 'react';
 import { CoverWash } from '../components/CoverWash';
 import { LyricStack } from '../components/LyricStack';
 import { SeekBar, Transport } from '../components/Transport';
 import { VinylRecord } from '../components/VinylRecord';
-import { activeLyricIndex, coverUrl } from '../format';
+import { publishMediaSession, useCoverArt } from '../covers/useCoverArt';
+import { activeLyricIndex } from '../format';
 import { usePlayer } from '../player';
 
 /** 手机全屏：上滑看歌词，下滑或点唱片回到黑胶。 */
@@ -17,8 +18,15 @@ export function NowPlaying() {
   const playing = player.status === 'playing';
   const active = activeLyricIndex(player.lyrics, player.currentTime);
 
+  const art = useCoverArt(
+    item ? { source: item.source, trackId: item.sourceTrackId, title: item.title, artist: item.artist } : null,
+  );
+  useEffect(() => {
+    if (!item) return;
+    publishMediaSession(item.title, item.artist, item.album, art.url, art.fallback, playing);
+  }, [item, art.url, art.fallback, playing]);
+
   if (!item) return null;
-  const cover = coverUrl(item.source, item.sourceTrackId);
 
   function onTouchStart(event: TouchEvent) {
     const target = event.target as HTMLElement;
@@ -55,7 +63,7 @@ export function NowPlaying() {
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
     >
-      <CoverWash src={cover} />
+      <CoverWash src={art.url} />
       <button type="button" className="chevron" aria-label="关闭" onClick={() => player.setExpanded(false)}>
         <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
           <path d="M6 9.5 12 15l6-5.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
@@ -63,7 +71,7 @@ export function NowPlaying() {
       </button>
       {lyricsOn ? (
         <div className="lyric-head">
-          <VinylRecord src={cover} playing={playing} size="mini" onClick={() => setLyricsOn(false)} />
+          <VinylRecord src={art.url} fallback={art.fallback} playing={playing} size="mini" onClick={() => setLyricsOn(false)} />
           <div className="now-meta">
             <h2>{item.title}</h2>
             <p>
@@ -75,7 +83,8 @@ export function NowPlaying() {
       ) : (
         <div className="vinyl-slot">
           <VinylRecord
-            src={cover}
+            src={art.url}
+            fallback={art.fallback}
             playing={playing}
             size="lg"
             onClick={() => {

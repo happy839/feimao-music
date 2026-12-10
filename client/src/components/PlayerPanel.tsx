@@ -1,4 +1,6 @@
-import { activeLyricIndex, coverUrl } from '../format';
+import { useEffect } from 'react';
+import { publishMediaSession, useCoverArt } from '../covers/useCoverArt';
+import { activeLyricIndex } from '../format';
 import { usePlayer, type QueueItem } from '../player';
 import { CoverWash } from './CoverWash';
 import { LyricStack } from './LyricStack';
@@ -15,6 +17,15 @@ export function PlayerPanel({ layout, onAdd }: Props) {
   const playing = player.status === 'playing';
   const duration = player.duration || (player.item ? player.item.durationMs / 1000 : 0);
   const active = activeLyricIndex(player.lyrics, player.currentTime);
+  const art = useCoverArt(
+    player.item
+      ? { source: player.item.source, trackId: player.item.sourceTrackId, title: player.item.title, artist: player.item.artist }
+      : null,
+  );
+  useEffect(() => {
+    if (!player.item) return;
+    publishMediaSession(player.item.title, player.item.artist, player.item.album, art.url, art.fallback, playing);
+  }, [player.item, art.url, art.fallback, playing]);
 
   return (
     <aside className={layout === 'overlay' ? 'player-panel open' : 'player-panel'} aria-label="正在播放">
@@ -50,10 +61,10 @@ export function PlayerPanel({ layout, onAdd }: Props) {
       )}
       {player.item && (
         <>
-          <CoverWash src={coverUrl(player.item.source, player.item.sourceTrackId)} />
+          <CoverWash src={art.url} />
           <div className="player-split">
             <div className="player-disc">
-              <VinylRecord src={coverUrl(player.item.source, player.item.sourceTrackId)} playing={playing} size="md" />
+              <VinylRecord src={art.url} fallback={art.fallback} playing={playing} size="md" />
               <div className="now-title-row">
                 <div className="now-meta">
                   <h2>{player.item.title}</h2>

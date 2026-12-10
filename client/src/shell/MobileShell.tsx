@@ -5,7 +5,8 @@ import { CustomSources } from '../components/CustomSources';
 import { LocalMusic } from '../components/LocalMusic';
 import { PlaylistBrowser } from '../components/PlaylistBrowser';
 import { CoverImage } from '../components/CoverImage';
-import { coverUrl, formatDuration, preferredVariant } from '../format';
+import { CoverSetting } from '../covers/CoverSetting';
+import { formatDuration, preferredVariant } from '../format';
 import { usePlayer } from '../player';
 import { StatusBanners, useLibrary } from './library';
 import { NowPlaying } from './NowPlaying';
@@ -46,7 +47,7 @@ export function MobileShell() {
       {player.item && !player.expanded && (
         <div className="m-mini">
           <button type="button" className="m-mini-main" onClick={() => player.setExpanded(true)}>
-            <CoverImage src={coverUrl(player.item.source, player.item.sourceTrackId)} alt="" />
+            <CoverImage source={player.item.source} trackId={player.item.sourceTrackId} title={player.item.title} artist={player.item.artist} alt="" />
             <span>
               <strong>{player.item.title}</strong>
               <small>{player.item.artist}</small>
@@ -188,7 +189,13 @@ function TrackStack({ tracks }: { tracks: AggregatedTrack[] }) {
         return (
           <li key={track.key}>
             <button type="button" className="m-row" onClick={() => library.playAggregated(track, tracks)} disabled={!variant}>
-              <CoverImage src={variant ? coverUrl(variant.source, variant.sourceTrackId) : '/icons/cover-fallback.png'} alt="" />
+              <CoverImage
+                source={variant?.source || 'local'}
+                trackId={variant?.sourceTrackId || track.key}
+                title={track.title}
+                artist={track.artist}
+                alt=""
+              />
               <span>
                 <strong>{track.title}</strong>
                 <small>
@@ -284,7 +291,8 @@ function MinePage({
         <li><button type="button" onClick={() => onMine('local')}><i className="m-ico orange" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 8h6l2 2h8v8H4V8z" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>本地音乐<em>0</em></button></li>
         <li><button type="button" onClick={() => onMine('custom')}><i className="m-ico brown" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1" fill="none" stroke="currentColor" strokeWidth="1.6"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1" fill="none" stroke="currentColor" strokeWidth="1.6"/></svg></i>音源<em>{sourceCount}</em></button></li>
       </ul>
-      <p className="m-legal">v0.5.5 · 个人学习与自用。不绕过会员和版权限制。</p>
+      <CoverSetting />
+      <p className="m-legal">v0.5.6 · 个人学习与自用。不绕过会员和版权限制。</p>
     </div>
   );
 }

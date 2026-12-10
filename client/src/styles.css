@@ -240,9 +240,16 @@ button:disabled { opacity: 0.45; cursor: not-allowed; }
     radial-gradient(circle at 32% 28%, #ffd0b0, #e15a2a 42%, #7a2610 78%);
   box-shadow: 0 0 0 3px #e7c98a, inset 0 0 10px rgba(0, 0, 0, 0.28);
 }
-.vinyl-label img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vinyl-label img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 0.28s ease; }
 .vinyl-fallback { object-fit: contain !important; padding: 18%; background: transparent; }
 .vinyl-label .cover-fallback { width: 100%; height: 100%; object-fit: cover !important; padding: 0; }
+.vinyl-stage.has-cover .vinyl-label {
+  width: 68%;
+  height: 68%;
+  background: #120e0c;
+  box-shadow: 0 0 0 1px #c4a36a, 0 0 0 2px #120e0c;
+}
+.vinyl-stage.has-cover .vinyl-hole { display: none; }
 .vinyl-hole.is-hidden { display: none; }
 .vinyl-hole {
   position: absolute;

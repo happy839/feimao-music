@@ -63,6 +63,24 @@ async function requestJson(
   }
 }
 
+const COVER_KEYS = ['cover', 'pic', 'artwork', 'picUrl', 'al.picUrl', 'album.picUrl'];
+
+function firstHttpCover(item: unknown): string | null {
+  for (const key of COVER_KEYS) {
+    const value = asText(getByPath(item, key));
+    if (value && /^https?:\/\//i.test(value)) return value;
+  }
+  return null;
+}
+
+function coverFromItem(item: unknown, capability: CustomCapability): string | null {
+  if (capability.coverPath) {
+    const mapped = asText(getByPath(item, capability.coverPath));
+    if (mapped) return mapped;
+  }
+  return firstHttpCover(item);
+}
+
 function mapTrack(item: unknown, capability: CustomCapability): SourceTrack | null {
   const id = asText(getByPath(item, capability.idPath || 'id'));
   const title = asText(getByPath(item, capability.titlePath || 'title'));
@@ -74,7 +92,7 @@ function mapTrack(item: unknown, capability: CustomCapability): SourceTrack | nu
     album: asText(getByPath(item, capability.albumPath || 'album')).slice(0, 200),
     durationMs: readDuration(getByPath(item, capability.durationPath || 'duration'), capability.durationUnit),
     playable: null,
-    coverUrl: asText(getByPath(item, capability.coverPath)) || null,
+    coverUrl: coverFromItem(item, capability),
   };
 }
 
@@ -149,7 +167,7 @@ export function createCustomPlugin(config: CustomSourceConfig, options: CustomPl
     async getCover(trackId, ctx) {
       if (!capabilityUsable(config.getCover)) return null;
       const payload = await call(config.getCover, { id: trackId }, ctx, '');
-      const cover = asText(getByPath(payload, config.getCover.coverPath || 'cover'));
+      const cover = asText(getByPath(payload, config.getCover.coverPath || 'cover')) || firstHttpCover(payload);
       return cover || null;
     },
     async getPlaylist(playlistId, ctx): Promise<ImportedPlaylist | null> {
